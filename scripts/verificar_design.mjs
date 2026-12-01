@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Boora — verificar_design.mjs (DEC-039, DEC-048).
+// Toada — verificar_design.mjs (DEC-039, DEC-048).
 // Confere o sistema de design e as telas do protótipo. Sai com código 1 se achar um erro.
 //
-// Como rodar (na raiz do repositório boora):
+// Como rodar (na raiz do repositório toada):
 //   node scripts/verificar_design.mjs            → tudo (a parte das páginas precisa do Playwright)
 //   node scripts/verificar_design.mjs --estatico → só a parte estática (sem navegador)
 //
@@ -14,13 +14,13 @@
 //   5. página que rola para o lado (390, 820 e 1024 px);
 //   6. mais de um botão principal visível na mesma tela (DEC-048), fora da página de componentes;
 //   7. dia da semana escrito à mão no HTML, ou diferente da data em data-data (DEC-048);
-//   8. palavra proibida (regulacao.md, seção 8, e voz.md, no boora-sistema): também culpa e gênero para a pessoa;
+//   8. palavra proibida (regulacao.md, seção 8, e voz.md, no toada-sistema): também culpa e gênero para a pessoa;
 //   9. emoji no texto das telas (DEC-050);
 //  10. tela sem o seu "hoje" (<html data-hoje="AAAA-MM-DD">), ou data de registro depois dele. Plano futuro (o ciclo,
 //      a troca do treino) leva data-futuro no elemento e fica liberado (revisão do #78).
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
-// A fonte da regra fica aqui, no boora. O boora-sistema guarda uma cópia em scripts/ (DEC-039).
+// A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
 // Fica de fora: prototipo/direcoes/ (o registro da etapa 1, com as três direções, inclusive as que não foram escolhidas).
 
 import fs from 'node:fs';
@@ -143,7 +143,7 @@ const PROIBIDAS = [
   [/\bgarantid[oa]s?\b|\bgarante\b/i, '"garantido" (promessa)'],
   [/antes\s+e\s+depois/i, '"antes e depois"'],
   [/\bcorpo dos sonhos\b|\bbarriga\b|\bgordurinha|\bpneuzinho|projeto ver[aã]o/i, 'fala do corpo como defeito'],
-  // Da voz (boora-sistema, docs/design/voz.md, DEC-049):
+  // Da voz (toada-sistema, docs/design/voz.md, DEC-049):
   [/\bpersonal\b/i, '"personal" (a IA é a Dani)'],
   [/voc[eê] (falhou|furou)|perdeu a sequ[eê]ncia|quebrou a sequ[eê]ncia|treino perdido/i, 'culpa ("você falhou", "perdeu a sequência")'],
   [/\bbem-vind[oa]s?\b|\b\p{L}+\((a|as|o|os)\)/iu, 'gênero para a pessoa ("bem-vindo", "cansado(a)"): escreva sem gênero'],

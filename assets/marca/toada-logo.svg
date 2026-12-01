@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 214 64" role="img" aria-label="Toada">
+  <g fill="none" stroke="#14181F" stroke-width="9" stroke-linecap="round">
+    <path d="M14 8V46A12 12 0 0 0 26 58"/><path d="M4 24H26"/>
+    <circle stroke="#2F5BD3" cx="52" cy="40" r="18"/>
+    <circle cx="96" cy="40" r="18"/><path d="M114 22V58"/>
+    <circle cx="140" cy="40" r="18"/><path d="M158 6V58"/>
+    <circle cx="184" cy="40" r="18"/><path d="M202 22V58"/>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
   padding: max(var(--esp-6), var(--seguro-topo)) max(var(--margem-tela), var(--seguro-direita)) calc(var(--esp-8) + var(--seguro-baixo)) max(var(--margem-tela), var(--seguro-esquerda)); }
 .catalogo__topo { display: flex; flex-direction: column; gap: var(--esp-3); }
 .catalogo__logo { width: calc(var(--alvo-principal) * 3); height: auto; color: var(--cor-texto); }
-.catalogo__logo .o2 { stroke: var(--cor-destaque); }
+.catalogo__logo .marca__destaque { stroke: var(--cor-destaque); }
 .catalogo section { display: flex; flex-direction: column; gap: var(--esp-4); }
 .catalogo h2 { font-size: var(--titulo-2); }
 .catalogo h3 { font-size: var(--texto-grande); }

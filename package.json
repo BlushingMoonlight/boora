@@ -1,7 +1,7 @@
 {
-  "name": "boora-site",
+  "name": "toada-site",
   "private": true,
-  "description": "Site e protótipo do Boora. Só o necessário para conferir o design.",
+  "description": "Site e protótipo do Toada. Só o necessário para conferir o design.",
   "scripts": {
     "verificar": "node scripts/verificar_design.mjs"
   },
