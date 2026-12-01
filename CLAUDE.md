@@ -1,3 +1,16 @@
+<!-- bloco-saas-standards v6 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
+**Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
+
+- **Fluxograma primeiro:** toda feature nova **ou mudança de comportamento** passa pelo fluxograma antes do design. Depois: pesquisa → Figma → código. O fluxograma é fluxo/dados/conexões/toques, não visual.
+- **Git é a única via de escrita em produção;** MCP é leitura/rascunho.
+- **Tudo por PR em português, com revisor independente; nunca push na `main`.** Quem dá o merge é o **orquestrador** (sessão do `saas-standards`), com a CI verde; PR que apaga dado em produção precisa do ok do Jean antes. Esta sessão abre o PR e para; não mergeia.
+- **Alinhamento perfeito:** o PR escreve a doc no estado de **depois do merge** ("saiu", "concluída", nunca "aberto" sobre si mesmo); o último PR de um trabalho fecha tudo; Issues e índice são atualizados logo depois do merge.
+- **Transversal é ADR; local é DEC; ADR vence DEC.**
+- **Banco:** o **destino** é Supabase (ADR 0002). **Até a migração deste repo acontecer por plano aprovado, o banco atual segue valendo** — não migre nem adapte por conta própria.
+- **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório privado do sistema antes de mexer.
+<!-- bloco-saas-standards v6 — fim -->
+
 # Instruções para o Claude neste repositório
 
 **Tudo aqui é público.** Este repositório é o site do Boora no GitHub Pages, que no começo é o próprio app em HTML.
@@ -5,7 +18,8 @@
 - Nada interno: nenhuma senha, token, chave, endereço de servidor que não seja público, nem dado de usuário.
 - Documentos, decisões, Issues, n8n e SQL ficam no repositório privado `BlushingMoonlight/boora-sistema`. As regras de
   trabalho (PR em português, nunca na `main`, primeiro o fluxo e depois o design) estão no `CLAUDE.md` de lá.
-- Toda entrega é um pull request em português. Nunca faça merge nem push direto na `main`.
+- Toda entrega é um pull request em português. Nunca faça merge nem push direto na `main`: esta sessão abre o PR, roda
+  o `verificar_design.mjs`, abre um revisor independente e para. O Merge é do orquestrador, com a CI verde.
 - Issues não ficam aqui.
 - Se um PR daqui depende de um PR do `boora-sistema`, a ordem do Merge vai escrita na descrição.
 
