@@ -1,5 +1,5 @@
 /*
-  Boora — o pouco de comportamento comum a todas as telas do protótipo.
+  Toada — o pouco de comportamento comum a todas as telas do protótipo.
   1. Dia da semana gerado a partir da data (DEC-048): <span data-data="2026-11-19"></span> vira "Quinta, 19 de novembro".
      Data de outro ano mostra o ano: "Quarta, 12 de novembro de 2025". O ano de referência é o "hoje" da tela
      (<html data-hoje="AAAA-MM-DD">); sem ele, o dia de hoje do aparelho.
@@ -25,7 +25,7 @@
 
   // 2. Tema
   var raiz = document.documentElement;
-  var CHAVE = 'boora-tema';
+  var CHAVE = 'toada-tema';
   function aplicar(tema) {
     if (tema === 'claro' || tema === 'escuro') raiz.setAttribute('data-tema', tema); else raiz.removeAttribute('data-tema');
     document.querySelectorAll('[data-escolher-tema]').forEach(function (b) {

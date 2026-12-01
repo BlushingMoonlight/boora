@@ -1,5 +1,5 @@
 /*
-  Boora — tokens do sistema de design (direção A, "Painel calmo", DEC-040).
+  Toada — tokens do sistema de design (direção A, "Painel calmo", DEC-040).
   A ÚNICA fonte de cores, tamanhos de fonte, espaços, raios, sombras e tempos (DEC-039).
   Nenhum outro arquivo escreve um valor desses: usa var(--...). O scripts/verificar_design.mjs confere.
   O tema segue o aparelho; data-tema="claro" ou "escuro" no <html> fixa um (DEC-044).

@@ -1,5 +1,5 @@
 /*
-  Boora — componentes (direção A, DEC-040). Só usa var(--...) de tokens.css.
+  Toada — componentes (direção A, DEC-040). Só usa var(--...) de tokens.css.
   Cada componente tem os estados: normal, tocado (:active), desligado ([disabled] ou aria-disabled),
   erro (.campo--erro, aviso de erro), carregando (aria-busy) e vazio (.vazio).
   Regra da tela: um só .botao--principal visível por tela (DEC-048).
@@ -266,7 +266,7 @@ p { margin: 0; }
 .passo .progresso { flex: 1; }
 .passo__numero { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 .marca { width: calc(var(--alvo-principal) * 3); height: auto; color: var(--cor-texto); }
-.marca .o2 { stroke: var(--cor-destaque); }
+.marca .marca__destaque { stroke: var(--cor-destaque); }
 .pontos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-2); }
 /* Opção com texto longo (consentimento, triagem): quebra a linha e cresce */
 .opcao--texto { align-items: flex-start; padding: var(--esp-3) var(--esp-4); }

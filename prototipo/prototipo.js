@@ -1,5 +1,5 @@
 /*
-  Boora — o comportamento que só existe no protótipo (para navegar entre as telas sem servidor).
+  Toada — o comportamento que só existe no protótipo (para navegar entre as telas sem servidor).
   O app de verdade faz isso no servidor (Fase 3). Dados inventados.
 
   1. ?perfil=adolescente: o caminho de 14 a 17 anos. Os links seguem com o parâmetro; um link com
