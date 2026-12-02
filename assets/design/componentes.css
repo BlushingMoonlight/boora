@@ -390,6 +390,7 @@ p { margin: 0; }
 .secoes--pilula a[aria-current="page"] .icone--cheio { background: var(--cor-destaque-suave); }
 /* O campo e o "Enviar" da conversa inteiros, na mesma altura */
 .compositor--inteiro { align-items: stretch; }
+.compositor--inteiro .campo, .compositor--inteiro .campo__entrada { min-width: 0; }
 .compositor--inteiro .campo__entrada { min-height: var(--alvo-principal); }
 
 /* ---------- Prancheta (só no protótipo): todas as telas de uma seção, lado a lado ---------- */
@@ -397,9 +398,9 @@ p { margin: 0; }
 .prancheta__cabeca { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--largura-conteudo); }
 .prancheta__grupo { display: flex; flex-direction: column; gap: var(--esp-4); }
 .prancheta__telas { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
-.prancheta__tela { display: flex; flex-direction: column; gap: var(--esp-2); width: 100%; max-width: 390px; }
+.prancheta__tela { display: flex; flex-direction: column; gap: var(--esp-2); width: 100%; max-width: var(--prancheta-tela-largura); }
 .prancheta__origem { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
-.prancheta__quadro { width: 100%; height: 844px; border: 0; border-radius: var(--raio-grande); background: var(--cor-fundo);
+.prancheta__quadro { width: 100%; height: var(--prancheta-tela-altura); border: 0; border-radius: var(--raio-grande); background: var(--cor-fundo);
   box-shadow: inset 0 0 0 var(--borda) var(--cor-linha); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
