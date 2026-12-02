@@ -353,3 +353,54 @@ p { margin: 0; }
 /* O que é opcional fica recolhido */
 .mais summary { min-height: var(--alvo-min); display: flex; align-items: center; color: var(--cor-destaque); font-weight: var(--peso-forte); cursor: pointer; }
 .mais[open] { display: flex; flex-direction: column; gap: var(--esp-3); }
+
+/* ---------- Redesenho da seção 2 (DEC-115; prancheta em prototipo/pranchetas/secao-2/) ----------
+   Variantes novas, ao lado dos componentes de sempre: as telas da seção 2 em prototipo/hoje/ continuam como estão
+   (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez,
+   e não tela por tela (ADR 0004 do saas-standards). */
+/* A mensagem da Dani como título do dia, com o marcador */
+.dani--titulo { flex-direction: row; align-items: flex-start; gap: var(--esp-3); }
+.dani__marca { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-min); height: var(--alvo-min);
+  border-radius: var(--raio-circulo); background: var(--cor-destaque-suave); color: var(--cor-sobre-destaque-suave); }
+.dani__corpo { display: flex; flex-direction: column; gap: var(--esp-1); }
+.dani--titulo .dani__fala { font-size: var(--titulo-3); line-height: var(--altura-linha-titulo); }
+/* As ações rápidas do Hoje: duas (DEC-113), ícone e palavra na mesma linha */
+.atalhos--dois { grid-template-columns: repeat(2, 1fr); }
+.atalhos--dois .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; }
+/* O bloco principal (o treino de hoje): o título é rótulo, o treino é o destaque */
+.linha--destaque .linha__titulo { font-family: var(--fonte-titulo); font-size: var(--titulo-3); font-weight: var(--peso-titulo); }
+/* As metas do dia: uma linha por meta, com o nome, o número e a meta na mesma linha, e a barra embaixo */
+.metas { display: flex; flex-direction: column; }
+.meta { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; min-height: var(--alvo-min); color: inherit; text-decoration: none; }
+.meta + .meta { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.meta:active, .meta.tocado { background: var(--cor-superficie-2); }
+.meta__linha { display: flex; align-items: baseline; gap: var(--esp-2); }
+.meta__nome { flex: 1; color: var(--cor-texto-2); }
+.meta__valor { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; display: inline-flex; align-items: baseline; gap: var(--esp-1); }
+.meta__valor .num { font-size: var(--titulo-2); color: var(--cor-texto); }
+.meta__valor .icone { align-self: center; }
+/* As quatro partes do "Por que este número" num grupo só, separadas por linhas finas */
+.partes { background: var(--cor-superficie); border-radius: var(--raio); display: flex; flex-direction: column; }
+.parte { padding: var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); }
+.parte + .parte { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.numero-tela { display: flex; align-items: baseline; gap: var(--esp-2); color: var(--cor-texto-2); }
+.numero-tela .num { font-family: var(--fonte-titulo); font-size: var(--numero-grande); color: var(--cor-texto); }
+/* A barra das seções: a seção atual com ícone cheio, nome em destaque e um fundo em pílula; sólida, sem vidro */
+.secoes--pilula a .icone { box-sizing: content-box; padding: var(--esp-1) var(--esp-4); border-radius: var(--raio-pilula); }
+.secoes--pilula a[aria-current="page"] .icone--cheio { background: var(--cor-destaque-suave); }
+/* O campo e o "Enviar" da conversa inteiros, na mesma altura */
+.compositor--inteiro { align-items: stretch; }
+.compositor--inteiro .campo__entrada { min-height: var(--alvo-principal); }
+
+/* ---------- Prancheta (só no protótipo): todas as telas de uma seção, lado a lado ---------- */
+.prancheta { min-height: 100dvh; padding: var(--esp-6) var(--margem-tela) var(--esp-8); display: flex; flex-direction: column; gap: var(--esp-7); }
+.prancheta__cabeca { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--largura-conteudo); }
+.prancheta__grupo { display: flex; flex-direction: column; gap: var(--esp-4); }
+.prancheta__telas { display: flex; flex-wrap: wrap; gap: var(--esp-6); }
+.prancheta__tela { display: flex; flex-direction: column; gap: var(--esp-2); width: 100%; max-width: 390px; }
+.prancheta__origem { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
+.prancheta__quadro { width: 100%; height: 844px; border: 0; border-radius: var(--raio-grande); background: var(--cor-fundo);
+  box-shadow: inset 0 0 0 var(--borda) var(--cor-linha); }
+.prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
+  display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
+.numero-tela__rotulo { font-family: var(--fonte-texto); font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
