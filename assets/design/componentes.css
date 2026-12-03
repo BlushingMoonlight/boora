@@ -116,6 +116,12 @@ p { margin: 0; }
 .dani { display: flex; flex-direction: column; gap: var(--esp-1); }
 .dani__nome { font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
 .dani__fala { font-size: var(--texto-grande); }
+/* A mensagem da Dani como título do dia (o Hoje), com o marcador */
+.dani--titulo { flex-direction: row; align-items: flex-start; gap: var(--esp-3); }
+.dani__marca { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-min); height: var(--alvo-min);
+  border-radius: var(--raio-circulo); background: var(--cor-destaque-suave); color: var(--cor-sobre-destaque-suave); }
+.dani__corpo { display: flex; flex-direction: column; gap: var(--esp-1); }
+.dani--titulo .dani__fala { font-size: var(--titulo-3); line-height: var(--altura-linha-titulo); }
 .balao { max-width: 85%; padding: var(--esp-3) var(--esp-4); border-radius: var(--raio-grande); background: var(--cor-superficie); }
 .balao--pessoa { margin-left: auto; background: var(--cor-destaque); color: var(--cor-sobre-destaque); }
 
@@ -146,6 +152,23 @@ p { margin: 0; }
 .medida__nome { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 .medida__valor { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 .medida__valor .num { font-size: var(--numero-grande); line-height: var(--altura-linha-titulo); color: var(--cor-texto); }
+/* As metas do dia: uma linha por meta, com o nome, o número e a meta na mesma linha, e a barra embaixo */
+.metas { display: flex; flex-direction: column; }
+.meta { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; min-height: var(--alvo-min); color: inherit; text-decoration: none; }
+.meta + .meta { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
+.meta__linha { display: flex; align-items: baseline; gap: var(--esp-2); }
+.meta__nome { flex: 1; color: var(--cor-texto-2); }
+.meta__valor { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; display: inline-flex; align-items: baseline; gap: var(--esp-1); }
+.meta__valor .num { font-size: var(--titulo-2); color: var(--cor-texto); }
+.meta__valor .icone { align-self: center; }
+/* "Por que este número": o número uma vez só, e as quatro partes num grupo, separadas por linhas finas */
+.numero-tela__rotulo { font-family: var(--fonte-texto); font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+.numero-tela { display: flex; align-items: baseline; gap: var(--esp-2); color: var(--cor-texto-2); }
+.numero-tela .num { font-family: var(--fonte-titulo); font-size: var(--numero-grande); color: var(--cor-texto); }
+.partes { background: var(--cor-superficie); border-radius: var(--raio); display: flex; flex-direction: column; }
+.parte { padding: var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); }
+.parte + .parte { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
 .progresso { height: var(--barra-progresso); border-radius: var(--raio-pilula); background: var(--cor-superficie-2); overflow: hidden; }
 .progresso__feito { display: block; height: 100%; border-radius: var(--raio-pilula); background: var(--cor-destaque); }
 .aprox { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; min-height: var(--alvo-min);
@@ -166,6 +189,8 @@ p { margin: 0; }
 .linha__titulo { font-weight: var(--peso-forte); }
 .linha__sub { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 .linha__fim { color: var(--cor-texto-2); }
+/* O bloco principal da tela (o treino de hoje): o título é rótulo, o item é o destaque */
+.linha--destaque .linha__titulo { font-family: var(--fonte-titulo); font-size: var(--titulo-3); font-weight: var(--peso-titulo); }
 .linha[aria-disabled="true"] { color: var(--cor-texto-2); cursor: not-allowed; }
 
 /* ---------- Formulário: uma coluna, rótulo em cima, erro com ícone e palavra ---------- */
@@ -239,10 +264,11 @@ p { margin: 0; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1);
   min-height: var(--alvo-principal); color: var(--cor-texto-2); text-decoration: none; font-size: var(--texto-legenda);
 }
+.secoes a .icone { box-sizing: content-box; padding: var(--esp-1) var(--esp-4); border-radius: var(--raio-pilula); }
 .secoes a .icone--cheio { display: none; }
 .secoes a[aria-current="page"] { color: var(--cor-destaque); font-weight: var(--peso-forte); }
 .secoes a[aria-current="page"] .icone--vazio { display: none; }
-.secoes a[aria-current="page"] .icone--cheio { display: block; }
+.secoes a[aria-current="page"] .icone--cheio { display: block; background: var(--cor-destaque-suave); }
 .secoes--solta { position: static; } /* só na página de componentes */
 @media (min-width: 1024px) and (orientation: landscape) {
   .secoes:not(.secoes--solta) { top: 0; right: auto; width: calc(var(--alvo-principal) * 2); grid-template-columns: 1fr; align-content: start;
@@ -307,12 +333,16 @@ p { margin: 0; }
 .medida--link { color: inherit; text-decoration: none; min-height: var(--alvo-min); border-radius: var(--raio-pequeno); }
 .medida--link:active, .medida--link.tocado { background: var(--cor-superficie-2); }
 .medida--link .medida__nome { display: inline-flex; align-items: center; gap: var(--esp-1); }
-/* Atalhos do Hoje: até 3, cada um com ícone e palavra */
-.atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2); }
-.atalhos .botao { flex-direction: column; gap: var(--esp-1); min-height: var(--alvo-principal); padding: var(--esp-3) var(--esp-2); font-size: var(--texto-pequeno); border-radius: var(--raio); text-align: center; line-height: var(--altura-linha-titulo); }
-/* O campo da conversa fica embaixo, com o "Enviar" ao lado */
-.compositor { display: flex; gap: var(--esp-2); align-items: flex-end; max-width: var(--largura-conteudo); margin: 0 auto; }
+/* Ações rápidas: lado a lado, cada uma com ícone e palavra na mesma linha (o Hoje tem duas, DEC-113) */
+.atalhos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--esp-2); }
+.atalhos .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; min-height: var(--alvo-principal); padding: var(--esp-3) var(--esp-2); font-size: var(--texto-pequeno); border-radius: var(--raio); text-align: center; line-height: var(--altura-linha-titulo); }
+/* Três ações (o registro da Comida, até a prancheta da seção 3): o ícone em cima da palavra */
+.atalhos:has(> :nth-child(3)) .botao { flex-direction: column; gap: var(--esp-1); white-space: normal; }
+/* O campo da conversa fica embaixo, com o "Enviar" ao lado, inteiros e na mesma altura */
+.compositor { display: flex; gap: var(--esp-2); align-items: stretch; max-width: var(--largura-conteudo); margin: 0 auto; }
 .compositor .campo { flex: 1; }
+.compositor .campo, .compositor .campo__entrada { min-width: 0; }
+.compositor .campo__entrada { min-height: var(--alvo-principal); }
 .compositor .botao--principal { flex: none; }
 .acao-fixa > .compositor { width: 100%; }
 /* O recado depois de um registro, preso logo acima da ação fixa */
@@ -354,45 +384,6 @@ p { margin: 0; }
 .mais summary { min-height: var(--alvo-min); display: flex; align-items: center; color: var(--cor-destaque); font-weight: var(--peso-forte); cursor: pointer; }
 .mais[open] { display: flex; flex-direction: column; gap: var(--esp-3); }
 
-/* ---------- Redesenho da seção 2 (DEC-115; prancheta em prototipo/pranchetas/secao-2/) ----------
-   Variantes novas, ao lado dos componentes de sempre: as telas da seção 2 em prototipo/hoje/ continuam como estão
-   (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez,
-   e não tela por tela (ADR 0004 do saas-standards). */
-/* A mensagem da Dani como título do dia, com o marcador */
-.dani--titulo { flex-direction: row; align-items: flex-start; gap: var(--esp-3); }
-.dani__marca { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--alvo-min); height: var(--alvo-min);
-  border-radius: var(--raio-circulo); background: var(--cor-destaque-suave); color: var(--cor-sobre-destaque-suave); }
-.dani__corpo { display: flex; flex-direction: column; gap: var(--esp-1); }
-.dani--titulo .dani__fala { font-size: var(--titulo-3); line-height: var(--altura-linha-titulo); }
-/* As ações rápidas do Hoje: duas (DEC-113), ícone e palavra na mesma linha */
-.atalhos--dois { grid-template-columns: repeat(2, 1fr); }
-.atalhos--dois .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; }
-/* O bloco principal (o treino de hoje): o título é rótulo, o treino é o destaque */
-.linha--destaque .linha__titulo { font-family: var(--fonte-titulo); font-size: var(--titulo-3); font-weight: var(--peso-titulo); }
-/* As metas do dia: uma linha por meta, com o nome, o número e a meta na mesma linha, e a barra embaixo */
-.metas { display: flex; flex-direction: column; }
-.meta { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; min-height: var(--alvo-min); color: inherit; text-decoration: none; }
-.meta + .meta { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
-.meta:active, .meta.tocado { background: var(--cor-superficie-2); }
-.meta__linha { display: flex; align-items: baseline; gap: var(--esp-2); }
-.meta__nome { flex: 1; color: var(--cor-texto-2); }
-.meta__valor { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; display: inline-flex; align-items: baseline; gap: var(--esp-1); }
-.meta__valor .num { font-size: var(--titulo-2); color: var(--cor-texto); }
-.meta__valor .icone { align-self: center; }
-/* As quatro partes do "Por que este número" num grupo só, separadas por linhas finas */
-.partes { background: var(--cor-superficie); border-radius: var(--raio); display: flex; flex-direction: column; }
-.parte { padding: var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); }
-.parte + .parte { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
-.numero-tela { display: flex; align-items: baseline; gap: var(--esp-2); color: var(--cor-texto-2); }
-.numero-tela .num { font-family: var(--fonte-titulo); font-size: var(--numero-grande); color: var(--cor-texto); }
-/* A barra das seções: a seção atual com ícone cheio, nome em destaque e um fundo em pílula; sólida, sem vidro */
-.secoes--pilula a .icone { box-sizing: content-box; padding: var(--esp-1) var(--esp-4); border-radius: var(--raio-pilula); }
-.secoes--pilula a[aria-current="page"] .icone--cheio { background: var(--cor-destaque-suave); }
-/* O campo e o "Enviar" da conversa inteiros, na mesma altura */
-.compositor--inteiro { align-items: stretch; }
-.compositor--inteiro .campo, .compositor--inteiro .campo__entrada { min-width: 0; }
-.compositor--inteiro .campo__entrada { min-height: var(--alvo-principal); }
-
 /* ---------- Prancheta (só no protótipo): todas as telas de uma seção, lado a lado ---------- */
 .prancheta { min-height: 100dvh; padding: var(--esp-6) var(--margem-tela) var(--esp-8); display: flex; flex-direction: column; gap: var(--esp-7); }
 .prancheta__cabeca { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--largura-conteudo); }
@@ -404,4 +395,17 @@ p { margin: 0; }
   box-shadow: inset 0 0 0 var(--borda) var(--cor-linha); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
-.numero-tela__rotulo { font-family: var(--fonte-texto); font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto-2); }
+
+/* ---------- Redesenho da seção 1 (DEC-115; prancheta em prototipo/pranchetas/secao-1/) ----------
+   Variantes novas, ao lado dos componentes de sempre: as telas do começo em prototipo/comeco/ continuam como estão
+   (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
+/* O passo escrito em cima, legível, e a barra fina embaixo: o número não depende só da barra */
+.passo--escrito { flex-direction: column; align-items: stretch; gap: var(--esp-2); }
+.passo--escrito .progresso { flex: none; }
+.passo--escrito .passo__numero { order: -1; font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto); }
+/* O campo em foco nunca fica atrás da ação fixa (WCAG 2.2, 2.4.11): a tela rola o foco para cima dela */
+.foco-livre { scroll-padding-bottom: calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)); }
+/* O texto acompanha o tamanho escolhido nos Ajustes do iPhone; a família continua a Inter */
+.texto-do-sistema { font: -apple-system-body; font-family: var(--fonte-texto); }
+/* O brilho do carregamento para depois de uns 4 segundos (três voltas), mesmo sem "Reduzir movimento" */
+.esqueleto--para { animation-iteration-count: 3; }
