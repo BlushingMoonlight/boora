@@ -307,6 +307,9 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .opcoes--grade { display: grid; grid-template-columns: repeat(4, 1fr); }
 .opcoes--grade legend { grid-column: 1 / -1; margin-bottom: var(--esp-2); }
 .opcoes--grade .opcao { justify-content: center; padding: 0 var(--esp-2); }
+/* Escalas de 1 a 5 e de 1 a 10: cinco por linha, sem sobrar uma sozinha (DEC-119) */
+.opcoes--escala { grid-template-columns: repeat(5, 1fr); }
+.opcoes--escala .opcao { gap: var(--esp-1); padding: 0 var(--esp-1); }
 /* Código de 6 números */
 .campo__entrada--codigo { font-family: var(--fonte-titulo); font-size: var(--titulo-2); text-align: center; letter-spacing: var(--espaco-letra-codigo); }
 /* "Ler o texto completo": abre e fecha no lugar */
@@ -398,8 +401,20 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 .ajuste__valor { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: var(--texto-grande); }
 .ajuste__valor .num { font-size: var(--numero-grande); line-height: var(--altura-linha-titulo); }
 .ajuste__rotulo { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
+/* A série anterior no rótulo, ao lado do número de agora ("Carga · na última: 12 kg cada", DEC-119) */
+.ajuste__rotulo .num { font-size: inherit; line-height: inherit; font-weight: var(--peso-forte); color: var(--cor-texto); }
 /* O descanso contando */
 .cronometro { font-family: var(--fonte-titulo); font-size: var(--numero-grande); line-height: var(--altura-linha-titulo); text-align: center; font-variant-numeric: tabular-nums; }
+/* A tela de uso (T3, DEC-119): no celular, o que se toca a cada série fica embaixo, perto do polegar e do "Feita";
+   no iPad, a tela segue a ordem de sempre, sem o vão no meio */
+@media (max-width: 600px) {
+  .tela--uso { display: flex; flex-direction: column; }
+  .tela--uso > .tela__conteudo { flex: 1; width: 100%; }
+  .tela--uso .ajustes { margin-top: auto; }
+}
+/* O descanso numa faixa só: o rótulo e o tempo lado a lado, a explicação embaixo */
+.descanso { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--esp-3); }
+.descanso > :not(.campo__rotulo):not(.cronometro) { grid-column: 1 / -1; }
 /* O que é opcional fica recolhido */
 .mais summary { min-height: var(--alvo-min); display: flex; align-items: center; color: var(--cor-destaque); font-weight: var(--peso-forte); cursor: pointer; }
 .mais[open] { display: flex; flex-direction: column; gap: var(--esp-3); }
@@ -417,21 +432,19 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
 
 
-/* ---------- Redesenho da seção 4 (DEC-115; prancheta em prototipo/pranchetas/secao-4/) ----------
-   Variantes e peças novas, ao lado dos componentes de sempre: as telas do Treino em prototipo/treino/ continuam como
-   estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
-/* Escalas de 1 a 5 e de 1 a 10: cinco por linha, sem sobrar uma sozinha */
-.opcoes--escala { grid-template-columns: repeat(5, 1fr); }
-.opcoes--escala .opcao { gap: var(--esp-1); padding: 0 var(--esp-1); }
-/* A série anterior ao lado do número de agora: o número e a unidade numa linha, o rótulo e "na última" embaixo */
-.ajuste__rotulo .num { font-size: inherit; line-height: inherit; font-weight: var(--peso-forte); color: var(--cor-texto); }
-/* A tela de uso (T3): no celular, o que se toca a cada série fica embaixo, perto do polegar e do "Feita";
-   no iPad, a tela segue a ordem de sempre, sem o vão no meio */
-@media (max-width: 600px) {
-  .tela--uso { display: flex; flex-direction: column; }
-  .tela--uso > .tela__conteudo { flex: 1; width: 100%; }
-  .tela--uso .ajustes { margin-top: auto; }
-}
-/* O descanso numa faixa só: o rótulo e o tempo lado a lado, a explicação embaixo */
-.descanso { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--esp-3); }
-.descanso > :not(.campo__rotulo):not(.cronometro) { grid-column: 1 / -1; }
+/* ---------- Redesenho da seção 5 (DEC-115; prancheta em prototipo/pranchetas/secao-5/) ----------
+   Variantes e peças novas, ao lado dos componentes de sempre: as telas da Evolução em prototipo/evolucao/ continuam
+   como estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
+/* Gráfico: a tendência em destaque, os pontos do dia atrás; a tabela por trás para o leitor de tela */
+.grafico { margin: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.grafico__desenho { display: block; width: 100%; height: auto; max-height: calc(var(--alvo-principal) * 4); }
+.grafico__dia { fill: var(--cor-linha-forte); }
+.grafico__tendencia { fill: none; stroke: var(--cor-destaque); stroke-width: var(--borda-foco); stroke-linecap: round; stroke-linejoin: round; }
+.grafico__eixo { display: flex; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-legenda); color: var(--cor-texto-2); }
+/* Barras por semana: a desta semana na cor da marca, as anteriores apagadas */
+.grafico--barras { flex-direction: row; align-items: stretch; gap: var(--esp-2); height: calc(var(--alvo-principal) * 2.5); }
+.grafico__coluna { flex: 1; display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.grafico__area { flex: 1; display: flex; align-items: flex-end; }
+.grafico__barra { width: 100%; background: var(--cor-linha-forte); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
+.grafico__coluna:last-child .grafico__barra { background: var(--cor-destaque); }
+.grafico__rotulo { font-size: var(--texto-legenda); color: var(--cor-texto-2); text-align: center; line-height: var(--altura-linha-titulo); }
