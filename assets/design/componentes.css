@@ -6,8 +6,12 @@
 */
 
 /* ---------- Base ---------- */
-html { -webkit-text-size-adjust: 100%; font-size: 100%; }
-@supports (font: -apple-system-body) { html { font: -apple-system-body; } } /* tamanho de texto do sistema (iOS) */
+html { -webkit-text-size-adjust: 100%; font-size: 100%;
+  /* O campo em foco nunca fica atrás da ação fixa nem da barra das seções (WCAG 2.2, 2.4.11) */
+  scroll-padding-bottom: calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)); }
+html:has(.acao-fixa:not(.acao-fixa--sozinha)):has(.secoes:not(.secoes--solta)) { scroll-padding-bottom: calc(var(--alvo-principal) * 3 + var(--esp-8) + var(--seguro-baixo)); }
+/* O texto acompanha o tamanho escolhido nos Ajustes do iPhone; a família continua a Inter (DEC-117) */
+@supports (font: -apple-system-body) { html { font: -apple-system-body; font-family: var(--fonte-texto); } }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
@@ -241,7 +245,7 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .falhou .icone { color: var(--cor-erro); }
 .esqueleto { border-radius: var(--raio-pequeno); background: var(--cor-esqueleto); min-height: var(--esp-4);
   background-image: linear-gradient(90deg, var(--cor-esqueleto), var(--cor-esqueleto-brilho), var(--cor-esqueleto)); background-size: 200% 100%;
-  animation: brilho calc(var(--tempo-lento) * 5) linear infinite; }
+  animation: brilho calc(var(--tempo-lento) * 5) linear 3; } /* para em uns 4 s, mesmo sem "Reduzir movimento" */
 @keyframes brilho { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .esqueleto, .botao[aria-busy="true"] .icone { animation: none; } }
 
@@ -288,9 +292,11 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 /* ---------- Telas de passo (o começo e outras sequências): sem a barra das seções ---------- */
 .tela--passo { padding-bottom: calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)); }
 .acao-fixa--sozinha { bottom: 0; display: flex; flex-direction: column; gap: var(--esp-1); padding-bottom: max(var(--esp-3), var(--seguro-baixo)); }
-.passo { display: flex; align-items: center; gap: var(--esp-3); }
-.passo .progresso { flex: 1; }
+/* O passo escrito em cima ("Passo 4 de 16"), legível, e a barra fina embaixo: o número não depende só da barra */
+.passo { display: flex; flex-direction: column; align-items: stretch; gap: var(--esp-2); }
+.passo .progresso { flex: none; }
 .passo__numero { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
+.passo .passo__numero { order: -1; font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto); }
 .marca { width: calc(var(--alvo-principal) * 3); height: auto; color: var(--cor-texto); }
 .marca .marca__destaque { stroke: var(--cor-destaque); }
 .pontos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-2); }
@@ -396,16 +402,24 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
 
-/* ---------- Redesenho da seção 1 (DEC-115; prancheta em prototipo/pranchetas/secao-1/) ----------
-   Variantes novas, ao lado dos componentes de sempre: as telas do começo em prototipo/comeco/ continuam como estão
-   (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
-/* O passo escrito em cima, legível, e a barra fina embaixo: o número não depende só da barra */
-.passo--escrito { flex-direction: column; align-items: stretch; gap: var(--esp-2); }
-.passo--escrito .progresso { flex: none; }
-.passo--escrito .passo__numero { order: -1; font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto); }
-/* O campo em foco nunca fica atrás da ação fixa (WCAG 2.2, 2.4.11): a tela rola o foco para cima dela */
-.foco-livre { scroll-padding-bottom: calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)); }
-/* O texto acompanha o tamanho escolhido nos Ajustes do iPhone; a família continua a Inter */
-.texto-do-sistema { font: -apple-system-body; font-family: var(--fonte-texto); }
-/* O brilho do carregamento para depois de uns 4 segundos (três voltas), mesmo sem "Reduzir movimento" */
-.esqueleto--para { animation-iteration-count: 3; }
+
+/* ---------- Redesenho da seção 3 (DEC-115; prancheta em prototipo/pranchetas/secao-3/) ----------
+   Variantes e peças novas, ao lado dos componentes de sempre: as telas da Comida em prototipo/comida/ continuam como
+   estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
+/* Três ações rápidas no desenho aprovado na seção 2: ícone e palavra na mesma linha, uma ação por linha */
+.atalhos--tres { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
+.atalhos--tres:has(> :nth-child(3)) .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; justify-content: flex-start; padding: var(--esp-3) var(--esp-4); }
+/* A câmera é a entrada mais à mão: o quadro inteiro tira a foto */
+.camera--tocar { color: inherit; text-decoration: none; }
+.camera--tocar:active, .camera--tocar.tocado { background: var(--cor-superficie-2); }
+/* Os itens de uma refeição: o nome e as calorias numa linha, e a porção em passos grandes embaixo */
+.itens { display: flex; flex-direction: column; }
+.item { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; }
+.item + .item { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.item__linha { display: flex; align-items: center; gap: var(--esp-2); }
+.item__nome { flex: 1; font-weight: var(--peso-forte); }
+.item__kcal { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; }
+.item__trocar { flex: none; width: var(--alvo-min); min-height: var(--alvo-min); padding: 0; justify-content: center; }
+.porcao { display: flex; align-items: center; gap: var(--esp-2); }
+.porcao__botao { flex: none; width: var(--alvo-principal); min-height: var(--alvo-principal); padding: 0; justify-content: center; }
+.porcao__valor { flex: 1; text-align: center; }
