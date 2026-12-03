@@ -67,6 +67,8 @@
   --esp-8: 40px;
   --margem-tela: 16px;
   --largura-conteudo: 640px;
+  --prancheta-tela-largura: 390px;  /* só na prancheta: a moldura de uma tela de celular */
+  --prancheta-tela-altura: 844px;
 
   /* ---------- Tamanhos ---------- */
   --alvo-min: 44px;                 /* toque mínimo */
