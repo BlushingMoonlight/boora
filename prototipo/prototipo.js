@@ -42,9 +42,8 @@
     // De 14 a 17, o começo tem um passo a mais (o e-mail do responsável)
     document.querySelectorAll('[data-passo]').forEach(function (el) {
       var n = Number(el.dataset.passo), total = 17;
-      el.querySelector('.progresso').setAttribute('aria-label', 'Passo ' + n + ' de ' + total);
       el.querySelector('.progresso__feito').style.width = Math.round(n / total * 100) + '%';
-      el.querySelector('.passo__numero').textContent = (el.classList.contains('passo--escrito') ? 'Passo ' : '') + n + ' de ' + total;
+      el.querySelector('.passo__numero').textContent = 'Passo ' + n + ' de ' + total;
     });
   }
   function ir(el, href) { location.href = destino(el, href); }
