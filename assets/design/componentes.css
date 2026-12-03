@@ -342,8 +342,9 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 /* Ações rápidas: lado a lado, cada uma com ícone e palavra na mesma linha (o Hoje tem duas, DEC-113) */
 .atalhos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--esp-2); }
 .atalhos .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; min-height: var(--alvo-principal); padding: var(--esp-3) var(--esp-2); font-size: var(--texto-pequeno); border-radius: var(--raio); text-align: center; line-height: var(--altura-linha-titulo); }
-/* Três ações (o registro da Comida, até a prancheta da seção 3): o ícone em cima da palavra */
-.atalhos:has(> :nth-child(3)) .botao { flex-direction: column; gap: var(--esp-1); white-space: normal; }
+/* Três ações (o registro da Comida, aprovado na seção 3, DEC-118): uma por linha, com o ícone e a palavra na mesma linha */
+.atalhos:has(> :nth-child(3)) { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
+.atalhos:has(> :nth-child(3)) .botao { justify-content: flex-start; padding: var(--esp-3) var(--esp-4); }
 /* O campo da conversa fica embaixo, com o "Enviar" ao lado, inteiros e na mesma altura */
 .compositor { display: flex; gap: var(--esp-2); align-items: stretch; max-width: var(--largura-conteudo); margin: 0 auto; }
 .compositor .campo { flex: 1; }
@@ -361,10 +362,23 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 /* ---------- Comida (seção 3) ---------- */
 /* Ontem, o dia e Amanhã numa linha */
 .fila-dia { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); }
-/* A área da câmera, já aberta ao registrar */
+/* A área da câmera, já aberta ao registrar; é a entrada mais à mão: o quadro inteiro tira a foto (DEC-118) */
 .camera { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-2);
   min-height: calc(var(--alvo-principal) * 4); border-radius: var(--raio-grande); background: var(--cor-superficie-2); color: var(--cor-texto-2); }
 .camera .icone { width: var(--alvo-min); height: var(--alvo-min); }
+a.camera { color: inherit; text-decoration: none; }
+a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
+/* Os itens de uma refeição: o nome e as calorias numa linha, e a porção em passos grandes embaixo (DEC-118) */
+.itens { display: flex; flex-direction: column; }
+.item { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; }
+.item + .item { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.item__linha { display: flex; align-items: center; gap: var(--esp-2); }
+.item__nome { flex: 1; font-weight: var(--peso-forte); }
+.item__kcal { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; }
+.item__trocar { flex: none; width: var(--alvo-min); min-height: var(--alvo-min); padding: 0; justify-content: center; }
+.porcao { display: flex; align-items: center; gap: var(--esp-2); }
+.porcao__botao { flex: none; width: var(--alvo-principal); min-height: var(--alvo-principal); padding: 0; justify-content: center; }
+.porcao__valor { flex: 1; text-align: center; }
 /* Os grupos da semana, um embaixo do outro, cada um com a sua barra */
 .grupos-semana { display: flex; flex-direction: column; gap: var(--esp-4); }
 /* Ação de apagar, separada do resto */
@@ -403,23 +417,21 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
 
 
-/* ---------- Redesenho da seção 3 (DEC-115; prancheta em prototipo/pranchetas/secao-3/) ----------
-   Variantes e peças novas, ao lado dos componentes de sempre: as telas da Comida em prototipo/comida/ continuam como
+/* ---------- Redesenho da seção 4 (DEC-115; prancheta em prototipo/pranchetas/secao-4/) ----------
+   Variantes e peças novas, ao lado dos componentes de sempre: as telas do Treino em prototipo/treino/ continuam como
    estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
-/* Três ações rápidas no desenho aprovado na seção 2: ícone e palavra na mesma linha, uma ação por linha */
-.atalhos--tres { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; }
-.atalhos--tres:has(> :nth-child(3)) .botao { flex-direction: row; gap: var(--esp-2); white-space: nowrap; justify-content: flex-start; padding: var(--esp-3) var(--esp-4); }
-/* A câmera é a entrada mais à mão: o quadro inteiro tira a foto */
-.camera--tocar { color: inherit; text-decoration: none; }
-.camera--tocar:active, .camera--tocar.tocado { background: var(--cor-superficie-2); }
-/* Os itens de uma refeição: o nome e as calorias numa linha, e a porção em passos grandes embaixo */
-.itens { display: flex; flex-direction: column; }
-.item { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; }
-.item + .item { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
-.item__linha { display: flex; align-items: center; gap: var(--esp-2); }
-.item__nome { flex: 1; font-weight: var(--peso-forte); }
-.item__kcal { color: var(--cor-texto-2); font-size: var(--texto-pequeno); white-space: nowrap; }
-.item__trocar { flex: none; width: var(--alvo-min); min-height: var(--alvo-min); padding: 0; justify-content: center; }
-.porcao { display: flex; align-items: center; gap: var(--esp-2); }
-.porcao__botao { flex: none; width: var(--alvo-principal); min-height: var(--alvo-principal); padding: 0; justify-content: center; }
-.porcao__valor { flex: 1; text-align: center; }
+/* Escalas de 1 a 5 e de 1 a 10: cinco por linha, sem sobrar uma sozinha */
+.opcoes--escala { grid-template-columns: repeat(5, 1fr); }
+.opcoes--escala .opcao { gap: var(--esp-1); padding: 0 var(--esp-1); }
+/* A série anterior ao lado do número de agora: o número e a unidade numa linha, o rótulo e "na última" embaixo */
+.ajuste__rotulo .num { font-size: inherit; line-height: inherit; font-weight: var(--peso-forte); color: var(--cor-texto); }
+/* A tela de uso (T3): no celular, o que se toca a cada série fica embaixo, perto do polegar e do "Feita";
+   no iPad, a tela segue a ordem de sempre, sem o vão no meio */
+@media (max-width: 600px) {
+  .tela--uso { display: flex; flex-direction: column; }
+  .tela--uso > .tela__conteudo { flex: 1; width: 100%; }
+  .tela--uso .ajustes { margin-top: auto; }
+}
+/* O descanso numa faixa só: o rótulo e o tempo lado a lado, a explicação embaixo */
+.descanso { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--esp-3); }
+.descanso > :not(.campo__rotulo):not(.cronometro) { grid-column: 1 / -1; }
