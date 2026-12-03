@@ -7,12 +7,11 @@
 
 /* ---------- Base ---------- */
 html { -webkit-text-size-adjust: 100%; font-size: 100%;
-  /* O texto acompanha o tamanho escolhido nos Ajustes do iPhone; a família continua a Inter (DEC-117) */
-  font: -apple-system-body; font-family: var(--fonte-texto);
   /* O campo em foco nunca fica atrás da ação fixa nem da barra das seções (WCAG 2.2, 2.4.11) */
   scroll-padding-bottom: calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)); }
 html:has(.acao-fixa:not(.acao-fixa--sozinha)):has(.secoes:not(.secoes--solta)) { scroll-padding-bottom: calc(var(--alvo-principal) * 3 + var(--esp-8) + var(--seguro-baixo)); }
-@supports (font: -apple-system-body) { html { font: -apple-system-body; } } /* tamanho de texto do sistema (iOS) */
+/* O texto acompanha o tamanho escolhido nos Ajustes do iPhone; a família continua a Inter (DEC-117) */
+@supports (font: -apple-system-body) { html { font: -apple-system-body; font-family: var(--fonte-texto); } }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
@@ -296,7 +295,8 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 /* O passo escrito em cima ("Passo 4 de 16"), legível, e a barra fina embaixo: o número não depende só da barra */
 .passo { display: flex; flex-direction: column; align-items: stretch; gap: var(--esp-2); }
 .passo .progresso { flex: none; }
-.passo__numero { order: -1; font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto); }
+.passo__numero { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
+.passo .passo__numero { order: -1; font-size: var(--texto-corpo); font-weight: var(--peso-medio); color: var(--cor-texto); }
 .marca { width: calc(var(--alvo-principal) * 3); height: auto; color: var(--cor-texto); }
 .marca .marca__destaque { stroke: var(--cor-destaque); }
 .pontos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-2); }
