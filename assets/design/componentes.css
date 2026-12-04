@@ -451,7 +451,7 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
    cada variante vira o padrão do seu componente, uma vez. */
 /* Grupo de linhas com um título curto em cima (o índice de Você, os limites fixos do responsável) */
 .grupo { display: flex; flex-direction: column; gap: var(--esp-2); }
-.grupo__titulo { font-family: var(--fonte-texto); font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); padding: 0 var(--esp-4); }
+.grupo__titulo { font-family: var(--fonte-texto); font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
 /* Chaves numa lista só: as opções juntas, separadas por linhas finas; o estado é a caixa marcada, sem moldura em volta */
 .opcoes--lista { gap: 0; }
 .opcoes--lista legend { margin-bottom: var(--esp-2); }
