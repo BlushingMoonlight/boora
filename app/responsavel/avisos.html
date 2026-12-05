@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-tela="R4" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Avisos e tempo de uso · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span data-nome>Início</span></a><span class="cabecalho__titulo">Avisos e tempo de uso</span></header>
+    <p class="texto-2" id="carregando" role="status">Carregando.</p>
+    <div class="bloco falhou" id="erro-carregar" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo" data-titulo>Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <fieldset class="opcoes opcoes--grade-2" aria-describedby="ajuda-lim"><legend class="campo__rotulo">Avisos por dia</legend><label class="opcao"><input type="radio" name="avisos" value="0" id="avisos-0"> Nenhum</label><label class="opcao"><input type="radio" name="avisos" value="1" id="avisos-1"> Até 1</label></fieldset>
+    <p class="campo__ajuda" id="ajuda-lim">Até 1 por dia é o máximo de 14 a 17.</p>
+    <div class="lista"><div class="linha"><span class="linha__texto"><span class="linha__titulo">Silêncio</span><span class="linha__sub">Das 21h às 8h, sempre</span></span></div></div>
+    <section class="bloco" aria-labelledby="t-tempo"><h2 class="bloco__titulo" id="t-tempo">Tempo no Toada nesta semana</h2><p class="numero-tela" id="tempo-total"></p><div class="grafico grafico--barras" id="tempo-barras" aria-hidden="true"></div><div class="lista" id="tempo-dias"></div><p class="texto-2">Só os minutos com o app aberto em cada dia, nada do que foi feito.</p></section>
+    <div class="campo"><label class="campo__rotulo" for="limite">Limite por dia, em minutos (opcional)</label><input class="campo__entrada" id="limite" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="ajuda-limite"><span class="campo__ajuda" id="ajuda-limite">Vazio: sem limite. <span data-nome></span> vê o limite e, quando ele passa, recebe o aviso de que o tempo combinado acabou; nada fecha.</span><span class="campo__erro" id="limite-erro" role="alert"><span data-texto></span></span></div>
+    <p class="texto-2" id="salvo" role="status" hidden>Salvo.</p>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><div class="aviso__corpo"><p data-texto></p></div></div>
+    </div>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acao-fixa" hidden>
+    <button class="botao botao--principal" type="button" id="salvar"><span data-rotulo>Salvar</span></button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="responsavel.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

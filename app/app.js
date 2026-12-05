@@ -78,10 +78,13 @@
   T.guardarSessao = function (r, email) {
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
   };
-  T.esquecerSessao = function () { gravar(SESSAO, null); };
+  // A sessão sai do aparelho (Sair, ou o porteiro recusou): o tempo de uso dela sai junto.
+  T.esquecerSessao = function () { gravar(SESSAO, null); gravar('toada-tempo', null); };
   // De 14 a 17: o responsável confirmou (V12 ficou sabendo pelo workflow 15). A conta abre neste aparelho também.
   // Fez 18 anos com a sessão aberta (o servidor recusou o convite com so_14_a_17): a sessão passa a ser de 18+ e abre.
   T.fezDezoito = function () { var s = T.sessao(); if (s) { s.faixa_etaria = '18+'; s.estado = 'ativa'; gravar(SESSAO, s); } };
+  // O workflow 15 disse que não há vínculo confirmado (o responsável encerrou): a conta volta a esperar um responsável.
+  T.contaEspera = function () { var s = T.sessao(); if (s && s.estado !== 'aguardando_responsavel') { s.estado = 'aguardando_responsavel'; gravar(SESSAO, s); } };
   T.contaAbriu = function () { var s = T.sessao(); if (s && s.estado !== 'ativa') { s.estado = 'ativa'; gravar(SESSAO, s); } };
   // O porteiro recusou: o token não vale mais. Os dados da pessoa continuam no servidor; a fila continua aqui.
   T.sessaoAcabou = function () {
@@ -350,6 +353,7 @@
           return;
         }
         campo.value = '';
+        if (r.motivo === 'conta_excluindo' && r.reenvio) { contaExcluindo(r); return; }
         if (r.motivo === 'menos_de_14') { T.esquecerComeco(); gravar(EMAIL, null, sessionStorage); }
         mostrarErro(campo, r.motivo === 'pedido_invalido' ? TEXTOS.codigo_errado : textoDoMotivo(r, 'nao_entrou'));
         semConta.hidden = r.motivo !== 'sem_conta';
@@ -360,6 +364,55 @@
         aviso.hidden = true;
         campo.focus();
       });
+    }
+    // A conta está sendo excluída (DEC-141, DEC-142): o código certo dá um vale para mandar o e-mail do Desfazer de
+    // novo, a quem pediu (a pessoa ou o responsável), e, quando foi o responsável, uma sessão só para baixar os dados
+    // nos 7 dias (DEC-140). Nada fica guardado no aparelho: o vale e a sessão valem só nesta tela.
+    function contaExcluindo(r) {
+      var doResp = r.para === 'responsavel';
+      document.getElementById('excluindo-texto').textContent = doResp
+        ? 'Esta conta está sendo excluída a pedido do seu responsável. O Desfazer está no e-mail dele; se ele não achar, mande de novo. Até lá, você pode baixar os seus dados.'
+        : 'Esta conta está sendo excluída. O Desfazer está no e-mail que confirmou o pedido; se não achar, mande de novo.';
+      document.getElementById('excluindo-mandado').hidden = true; document.getElementById('excluindo-erro').hidden = true;
+      document.getElementById('baixar-excluindo').hidden = !r.token;
+      document.getElementById('excluindo').hidden = false;
+      campo.disabled = true; reenviar.hidden = true; aviso.hidden = true; limparErro(campo);
+      document.getElementById('conta-nova').hidden = true; document.getElementById('teste-adolescente').hidden = true;
+      var vale = r.reenvio, token = r.token || null, mandar = document.getElementById('mandar-de-novo');
+      mandar.hidden = false; mandar.focus();
+      mandar.onclick = function () {
+        if (mandar.hasAttribute('aria-busy') || !vale) return;
+        ocupado(mandar, true, 'Mandando o e-mail…');
+        T.chamar('conta/reenviar', { reenvio: vale }, { comSessao: false }).then(function (x) {
+          ocupado(mandar, false);
+          if (x.ok) {
+            vale = null; mandar.hidden = true; document.getElementById('excluindo-erro').hidden = true;
+            var m = document.getElementById('excluindo-mandado');
+            m.textContent = (x.para === 'responsavel' ? 'Mandamos de novo ao seu responsável, em ' : 'Mandamos de novo para ') + (x.email || 'o e-mail de quem pediu')
+              + '. Só o link desse e-mail vale agora.';
+            m.hidden = false; return;
+          }
+          var e = document.getElementById('excluindo-erro');
+          // O vale é de uso único: fora o "sem internet" (o pedido nem saiu), ele já não serve, e o botão sai.
+          if (x.motivo !== 'sem_internet') { vale = null; mandar.hidden = true; }
+          e.textContent = x.motivo === 'vale_invalido' ? 'Esse pedido venceu (vale 10 minutos). Peça outro código para entrar e tente de novo.'
+            : x.motivo === 'sem_internet' ? TEXTOS.sem_internet : 'Não deu para mandar agora. O e-mail anterior continua valendo. Para tentar de novo, peça outro código.';
+          e.hidden = false;
+        });
+      };
+      var baixar = document.getElementById('baixar-excluindo');
+      baixar.onclick = function () {
+        if (baixar.hasAttribute('aria-busy') || !token) return;
+        ocupado(baixar, true, 'Juntando seus dados');
+        T.chamar('meus-dados', {}, { token: token }).then(function (x) {
+          ocupado(baixar, false);
+          if (!x.ok || !x.dados) { var e = document.getElementById('excluindo-erro'); e.textContent = x.motivo === 'sem_internet' ? TEXTOS.sem_internet : 'Não deu para juntar os dados agora. Tente de novo.'; e.hidden = false; return; }
+          var arquivo = new Blob([JSON.stringify(x.dados, null, 2)], { type: 'application/json' });
+          var a = document.createElement('a'); a.href = URL.createObjectURL(arquivo);
+          a.download = 'toada-meus-dados-' + new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()) + '.json';
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        });
+      };
     }
     campo.addEventListener('input', function () {
       campo.value = campo.value.replace(/\D/g, '').slice(0, 6);   // colar "123 456" também vale
@@ -377,6 +430,75 @@
         mostrarErro(campo, textoDoMotivo(r, 'nao_saiu'));
       });
     });
+  }
+
+  // ---------- 6. O tempo de uso, de 14 a 17 (DEC-140, DEC-142) ----------
+  // Só o total de minutos de cada dia em que o app ficou na frente, nada do que foi feito. Fica neste aparelho por 7
+  // dias e sobe para o responsável ver em R4. Quando passa do limite diário que ele pôs, o app avisa uma vez por dia
+  // que o tempo combinado acabou, e não fecha nada (Q-196).
+  var TEMPO = 'toada-tempo';
+  var hojeSP = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); };
+  T.tempo = {
+    ativo: function () { var s = T.sessao(); return !NA_AREA && !!s && s.faixa_etaria === '14-17' && s.estado === 'ativa'; },
+    ler: function () {
+      var s = T.sessao(), t = ler(TEMPO);
+      if (!s || !t || t.dono !== s.email || typeof t.dias !== 'object' || !t.dias) return { dono: s ? s.email : null, dias: {}, limite: null, avisado: null };
+      return t;
+    },
+    somar: function (segundos) {
+      // Os 7 dias contam de hoje em Brasília (hoje e os 6 de antes), como no servidor.
+      var t = T.tempo.ler(), hoje = hojeSP(), d0 = new Date(hoje + 'T12:00:00Z');
+      d0.setUTCDate(d0.getUTCDate() - 6); var limite7 = d0.toISOString().slice(0, 10);
+      t.dias[hoje] = (Number(t.dias[hoje]) || 0) + segundos;
+      Object.keys(t.dias).forEach(function (d) { if (d < limite7) delete t.dias[d]; });
+      gravar(TEMPO, t);
+      return t;
+    },
+    // A conta saiu do aparelho (pediu a exclusão): o tempo dela sai junto.
+    esquecer: function () { gravar(TEMPO, null); },
+    guardarLimite: function (n) { var t = T.tempo.ler(); if (!t.dono) return; t.limite = n; gravar(TEMPO, t); },
+    minutosHoje: function () { return Math.floor((Number(T.tempo.ler().dias[hojeSP()]) || 0) / 60); },
+    subir: function () {
+      if (!T.tempo.ativo()) return Promise.resolve();
+      var t = T.tempo.ler(), dias = Object.keys(t.dias).sort().slice(-7).map(function (d) { return { dia: d, minutos: Math.min(1440, Math.floor(t.dias[d] / 60)) }; });
+      if (!dias.length) return Promise.resolve();
+      return T.chamar('responsavel/tempo', { dias: dias }).then(function (r) {
+        // Sem vínculo confirmado, o servidor não grava: a conta volta a esperar um responsável e o app para de contar.
+        if (r.ok && r.vinculo === false) { T.tempo.esquecer(); T.contaEspera(); return; }
+        if (!r.ok || !Object.prototype.hasOwnProperty.call(r, 'limite_minutos_dia')) return;
+        var t2 = T.tempo.ler(); t2.limite = Number(r.limite_minutos_dia) || null; gravar(TEMPO, t2); T.tempo.conferir();
+      });
+    },
+    // Passou do limite: o recado, uma vez por dia, em qualquer tela. "Entendi" só fecha o recado.
+    conferir: function () {
+      var t = T.tempo.ler(), hoje = hojeSP();
+      if (!t.limite || t.avisado === hoje || T.tempo.minutosHoje() < t.limite) return;
+      var tela = document.querySelector('main.tela');
+      if (!tela || document.getElementById('recado-tempo')) return;
+      t.avisado = hoje; gravar(TEMPO, t);
+      var r = document.createElement('div'); r.className = 'recado recado--fixo'; r.id = 'recado-tempo'; r.setAttribute('role', 'status');
+      var tx = document.createElement('span'); tx.textContent = 'O tempo combinado com o seu responsável acabou por hoje. O app continua aberto.';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'botao botao--texto'; b.textContent = 'Entendi';
+      b.addEventListener('click', function () { r.remove(); });
+      r.appendChild(tx); r.appendChild(b); tela.appendChild(r);
+    },
+  };
+  if (T.tempo.ativo()) {
+    // A última subida fica guardada com o tempo: trocar de tela não manda de novo antes dos 5 minutos.
+    var marca = Date.now();
+    var subiuAgora = function () { var t = T.tempo.ler(); if (!t.dono) return; t.subiu = Date.now(); gravar(TEMPO, t); };
+    var contar = function () {
+      var agora = Date.now(), passou = Math.min(30, Math.max(0, (agora - marca) / 1000));
+      marca = agora;
+      if (!T.tempo.ativo()) return;
+      if (document.visibilityState === 'visible') { T.tempo.somar(passou); T.tempo.conferir(); }
+      if (agora - (Number(T.tempo.ler().subiu) || 0) > 5 * 60000) { subiuAgora(); T.tempo.subir(); }
+    };
+    setInterval(contar, 15000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { contar(); if (T.tempo.ativo()) { subiuAgora(); T.tempo.subir(); } } else { marca = Date.now(); }
+    });
+    T.tempo.conferir();
   }
 
   var tela = document.documentElement.dataset.tela;

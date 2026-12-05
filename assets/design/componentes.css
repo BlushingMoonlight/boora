@@ -45,6 +45,8 @@ p { margin: 0; }
   padding-bottom: calc(var(--alvo-principal) + var(--esp-8) + var(--seguro-baixo));
 }
 .tela__conteudo { max-width: var(--largura-conteudo); margin: 0 auto; display: flex; flex-direction: column; gap: var(--esp-4); }
+/* O que só aparece depois de carregar (a Área do responsável): os filhos ficam no espaço da tela, como se o bloco não existisse */
+.conteudo:not([hidden]) { display: contents; }
 
 /* Cabeçalho: onde estou, "‹ Voltar" fora do primeiro nível, e a conversa com a Dani a 1 toque */
 .cabecalho { display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alvo-min); }
@@ -148,7 +150,7 @@ p { margin: 0; }
   display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) var(--esp-2) var(--esp-2) var(--esp-4);
   border-radius: var(--raio); background: var(--cor-texto); color: var(--cor-fundo); box-shadow: var(--sombra-flutuante);
 }
-.recado .botao--texto { color: var(--cor-fundo); }
+.recado .botao--texto { color: var(--cor-fundo); flex-shrink: 0; padding: 0 var(--esp-3); }
 
 /* ---------- Números e progresso (com o número sempre ao lado: a cor não fala sozinha) ---------- */
 .medidas { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-4); }

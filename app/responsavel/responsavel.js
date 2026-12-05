@@ -1,5 +1,5 @@
 /*
-  A Área do responsável (R, R1, R2; PR 11, DEC-138), sobre a primeira metade do workflow 15 (DEC-137).
+  A Área do responsável (R, R1, R2; PR 11, DEC-138; R3 a R5, PR 11b, DEC-144), sobre o workflow 15 (DEC-137, DEC-143).
   - A sessão do responsável é outra, guardada à parte neste aparelho (toada-sessao-resp): o adolescente e o responsável
     podem usar o mesmo aparelho sem um sair da conta do outro. O token vai só no cabeçalho, nunca no endereço.
   - O link do convite traz o e-mail depois do # (o navegador não manda essa parte ao servidor das páginas); ele sai do
@@ -36,6 +36,11 @@
     sem_vinculo: 'Nenhum convite vale para este e-mail agora. Peça ao adolescente para mandar o convite de novo.',
     sem_autorizacao: 'Para confirmar, marque a autorização dos dados de saúde.',
     fez_18: 'Com 18 anos, a conta não precisa mais de responsável.',
+    // R3 a R5 (DEC-140): o vínculo deixou de valer (outro aparelho encerrou, a conta está sendo excluída ou fez 18).
+    vinculo_acabou: 'O vínculo não vale mais para esta conta. Volte ao início da área.',
+    adolescente_retirou: 'Essa permissão foi desligada pelo adolescente e não liga por aqui.',
+    outro_responsavel_retirou: 'Essa permissão foi desligada por outro responsável e não liga por aqui.',
+    email_falhou: 'Não deu para mandar o e-mail com o Desfazer agora, e nada foi excluído. Tente de novo em alguns minutos.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
   var erroDe = function (r) {
@@ -200,18 +205,182 @@
     });
   }
 
-  // ---------- O adolescente (R2) ----------
-  if (tela === 'R2') {
+  // ---------- O adolescente (R2) e as telas dele (R3 a R5) ----------
+  var minutos = function (n) { n = Number(n) || 0; var h = Math.floor(n / 60), m = n % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
+  var consent = function (a, tipo) { return (a.consentimentos || []).filter(function (c) { return c.tipo === tipo; })[0] || null; };
+  var ajustes = function (a) { return a.ajustes || { conversa: true, avisos_dia: 1, limite_minutos_dia: null }; };
+  // A tela de um adolescente confirmado: sem ele (outro vínculo, encerrado, conta sendo excluída), volta ao início.
+  function doAdolescente(pronto) {
     carregar(function (lista) {
       var a = doLink(lista);
       if (!a) { location.replace('index.html'); return; }
       if (a.estado === 'convidado') { location.replace('confirmar.html?v=' + encodeURIComponent(a.vinculo_id)); return; }
       nomes(a.nome || 'o adolescente');
-      $('conta').textContent = a.conta === 'excluindo' ? 'Pedido de exclusão feito' : 'Ativa · vínculo confirmado em ' + diaMes(a.confirmado_em);
-      var dado = function (tipo) { return (a.consentimentos || []).some(function (c) { return c.tipo === tipo && c.dado; }); };
-      $('permissoes').textContent = 'No mais protegido · dados de saúde ' + (dado('saude') ? 'autorizados' : 'não autorizados') +
-        ' · fotos das refeições à IA ' + (dado('fotos') ? 'autorizadas' : 'não autorizadas');
+      var v = $('voltar'); if (v && tela !== 'R2') v.href = 'adolescente.html?v=' + encodeURIComponent(a.vinculo_id);
+      if (tela !== 'R2' && a.conta === 'excluindo') { location.replace('adolescente.html?v=' + encodeURIComponent(a.vinculo_id)); return; }
+      pronto(a);
       $('conteudo').hidden = false;
+      var f = $('acao-fixa'); if (f) f.hidden = false;
+    });
+  }
+  var mostrarErro = function (r) {
+    var e = $('salvar-erro'); $('salvo') && ($('salvo').hidden = true);
+    e.querySelector('[data-texto]').textContent = r.motivo === 'sem_vinculo' ? ERROS.vinculo_acabou : erroDe(r); e.hidden = false;
+  };
+
+  if (tela === 'R2') {
+    doAdolescente(function (a) {
+      var q = '?v=' + encodeURIComponent(a.vinculo_id);
+      $('ir-permissoes').href = 'permissoes.html' + q; $('ir-avisos').href = 'avisos.html' + q; $('ir-encerrar').href = 'encerrar.html' + q;
+      var excluindo = a.conta === 'excluindo';
+      $('conta').textContent = excluindo ? 'Será excluída em ' + diaMes(a.apagar_em) + ' · o Desfazer está no seu e-mail'
+        : 'Ativa · vínculo confirmado em ' + diaMes(a.confirmado_em);
+      $('ajustes').hidden = excluindo; $('perigo').hidden = excluindo;
+      // Sem registro, ninguém autorizou ainda ("não autorizadas"); com registro desligado, alguém retirou.
+      var aj = ajustes(a), estado = function (t, sim, nao, retirado) { var c = consent(a, t); return !c ? nao : c.dado ? sim : retirado; };
+      $('permissoes').textContent = 'Conversa ' + (aj.conversa ? 'ligada' : 'desligada') + ' · fotos à IA ' + estado('fotos', 'autorizadas', 'não autorizadas', 'desligadas') +
+        ' · dados de saúde ' + estado('saude', 'autorizados', 'não autorizados', 'retirados');
+      $('avisos').textContent = (aj.avisos_dia ? 'Até 1 aviso por dia' : 'Nenhum aviso') + ' · ' +
+        (aj.limite_minutos_dia ? 'limite de ' + minutos(aj.limite_minutos_dia) + ' por dia' : 'sem limite de tempo');
+    });
+  }
+
+  // ---------- Permissões e limites (R3) ----------
+  if (tela === 'R3') {
+    var r3 = null, confirmouSaude = false, salvar3 = $('salvar');
+    var TIPOS = ['fotos', 'avisos', 'saude'];
+    var montar3 = function (a) {
+      r3 = a; confirmouSaude = false; $('confirma-saude').hidden = true;
+      salvar3.querySelector('[data-rotulo]').textContent = 'Salvar';
+      var nome = a.nome || 'o adolescente';
+      TIPOS.forEach(function (t) {
+        var c = consent(a, t), cx = $(t), sub = $(t + '-sub');
+        cx.checked = !!(c && c.dado);
+        // Dá de novo só o que ele mesmo retirou, ou as fotos em aberto na confirmação (DEC-140, DEC-143): o servidor diz.
+        var podeDar = Array.isArray(a.pode_dar) ? a.pode_dar.indexOf(t) >= 0 : (!c && t === 'fotos');
+        cx.disabled = !cx.checked && !podeDar;
+        sub.hidden = !cx.disabled;
+        sub.textContent = c && !c.dado && c.por === 'responsavel' ? 'Desligada por outro responsável.'
+          : c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
+      });
+      $('conversa').checked = ajustes(a).conversa !== false;
+    };
+    $('saude').addEventListener('change', function () {
+      if (this.checked) { confirmouSaude = false; $('confirma-saude').hidden = true; salvar3.querySelector('[data-rotulo]').textContent = 'Salvar'; }
+    });
+    doAdolescente(montar3);
+    salvar3.addEventListener('click', function () {
+      if (!r3 || salvar3.hasAttribute('aria-busy')) return;
+      $('salvar-erro').hidden = true; $('salvo').hidden = true;
+      var mudar = TIPOS.filter(function (t) { var c = consent(r3, t); return $(t).checked !== !!(c && c.dado); });
+      var conversa = $('conversa').checked;
+      var mudouConversa = conversa !== (ajustes(r3).conversa !== false);
+      // Retirar a saúde pede a confirmação de nível 2: o que para, antes de parar (DEC-140).
+      if (mudar.indexOf('saude') >= 0 && !$('saude').checked && !confirmouSaude) {
+        confirmouSaude = true; $('confirma-saude').hidden = false;
+        salvar3.querySelector('[data-rotulo]').textContent = 'Retirar os dados de saúde e salvar';
+        $('confirma-saude').scrollIntoView({ block: 'center' }); return;
+      }
+      if (!mudar.length && !mudouConversa) { $('salvo').hidden = false; return; }
+      T.tela.ocupado(salvar3, true, 'Salvando');
+      var vinc = r3.vinculo_id, ultimo = null;
+      var passos = mudar.map(function (t) { return function () { return chamar('responsavel/permissao', { vinculo_id: vinc, tipo: t, dado: $(t).checked, versao: VERSAO }); }; });
+      if (mudouConversa) passos.push(function () { return chamar('responsavel/ajustes', { vinculo_id: vinc, ajustes: { conversa: conversa } }); });
+      var seguir = function (i) {
+        if (i >= passos.length) return Promise.resolve({ ok: true });
+        return passos[i]().then(function (r) { if (!r.ok) return r; ultimo = r; return seguir(i + 1); });
+      };
+      seguir(0).then(function (r) {
+        T.tela.ocupado(salvar3, false);
+        var novo = ultimo && Array.isArray(ultimo.adolescentes) ? ultimo.adolescentes.filter(function (x) { return x.vinculo_id === vinc; })[0] : null;
+        if (novo) montar3(novo);
+        if (!r.ok) { mostrarErro(r); return; }
+        $('salvo').hidden = false;
+      });
+    });
+  }
+
+  // ---------- Avisos e tempo de uso (R4) ----------
+  if (tela === 'R4') {
+    var r4 = null, salvar4 = $('salvar'), limite = $('limite');
+    var diaCurto = function (iso) { var t = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z')).replace('.', ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+    var montar4 = function (a) {
+      r4 = a; var aj = ajustes(a);
+      $('avisos-' + (aj.avisos_dia ? '1' : '0')).checked = true;
+      limite.value = aj.limite_minutos_dia ? String(aj.limite_minutos_dia) : '';
+      var dias = Array.isArray(a.tempo_semana) ? a.tempo_semana : [];
+      var total = dias.reduce(function (s, d) { return s + (Number(d.minutos) || 0); }, 0);
+      var maior = dias.reduce(function (s, d) { return Math.max(s, Number(d.minutos) || 0); }, 0);
+      $('tempo-total').textContent = ''; var n = document.createElement('span'); n.className = 'num'; n.textContent = minutos(total); $('tempo-total').appendChild(n);
+      var barras = $('tempo-barras'), lista = $('tempo-dias'); barras.textContent = ''; lista.textContent = '';
+      dias.forEach(function (d, i) {
+        var col = document.createElement('span'); col.className = 'grafico__coluna';
+        var area = document.createElement('span'); area.className = 'grafico__area';
+        var b = document.createElement('span'); b.className = 'grafico__barra'; b.style.height = (maior ? Math.round(100 * (Number(d.minutos) || 0) / maior) : 0) + '%';
+        var ro = document.createElement('span'); ro.className = 'grafico__rotulo'; ro.textContent = i === dias.length - 1 ? 'Hoje' : diaCurto(d.dia);
+        area.appendChild(b); col.appendChild(area); col.appendChild(ro); barras.appendChild(col);
+        var l = document.createElement('div'); l.className = 'linha';
+        var tx = document.createElement('span'); tx.className = 'linha__texto';
+        var ti = document.createElement('span'); ti.className = 'linha__titulo'; var nn = document.createElement('span'); nn.className = 'num'; nn.textContent = minutos(d.minutos); ti.appendChild(nn);
+        var su = document.createElement('span'); su.className = 'linha__sub'; su.textContent = i === dias.length - 1 ? 'Hoje' : diaCurto(d.dia) + ', ' + diaMes(d.dia + 'T12:00:00Z');
+        tx.appendChild(ti); tx.appendChild(su); l.appendChild(tx); lista.insertBefore(l, lista.firstChild);
+      });
+    };
+    limite.addEventListener('input', function () { limite.value = limite.value.replace(/\D/g, '').slice(0, 4); T.tela.limparErro(limite); $('salvo').hidden = true; });
+    doAdolescente(montar4);
+    salvar4.addEventListener('click', function () {
+      if (!r4 || salvar4.hasAttribute('aria-busy')) return;
+      $('salvar-erro').hidden = true; $('salvo').hidden = true;
+      var lim = limite.value.trim() === '' ? null : Number(limite.value);
+      if (lim !== null && !(lim >= 1 && lim <= 1440)) { T.tela.mostrarErro(limite, 'Escreva os minutos, de 1 a 1440, ou deixe vazio para não ter limite.'); limite.focus(); return; }
+      var marcado = document.querySelector('input[name="avisos"]:checked');
+      T.tela.ocupado(salvar4, true, 'Salvando');
+      chamar('responsavel/ajustes', { vinculo_id: r4.vinculo_id, ajustes: { avisos_dia: marcado && marcado.value === '0' ? 0 : 1, limite_minutos_dia: lim } }).then(function (r) {
+        T.tela.ocupado(salvar4, false);
+        if (!r.ok) { mostrarErro(r); return; }
+        var novo = (r.adolescentes || []).filter(function (x) { return x.vinculo_id === r4.vinculo_id; })[0];
+        if (novo) montar4(novo);
+        $('salvo').hidden = false;
+      });
+    });
+  }
+
+  // ---------- Encerrar o vínculo (R5, nível 2) ----------
+  if (tela === 'R5' && pagina === 'encerrar.html') {
+    var r5 = null, confirmou = false, enc = $('encerrar');
+    doAdolescente(function (a) { r5 = a; $('ir-excluir').href = 'excluir.html?v=' + encodeURIComponent(a.vinculo_id); });
+    var voltarPasso = function () { confirmou = false; $('confirma-encerrar').hidden = true; enc.querySelector('[data-rotulo]').textContent = 'Encerrar o vínculo'; };
+    $('nao-encerrar').addEventListener('click', voltarPasso);
+    enc.addEventListener('click', function () {
+      if (!r5 || enc.hasAttribute('aria-busy')) return;
+      $('salvar-erro').hidden = true;
+      if (!confirmou) { confirmou = true; $('confirma-encerrar').hidden = false; enc.querySelector('[data-rotulo]').textContent = 'Encerrar agora'; return; }
+      T.tela.ocupado(enc, true, 'Encerrando');
+      chamar('responsavel/encerrar', { vinculo_id: r5.vinculo_id }).then(function (r) {
+        T.tela.ocupado(enc, false);
+        if (!r.ok) { voltarPasso(); mostrarErro(r); return; }
+        $('passo-explica').hidden = true; $('perigo-excluir').hidden = true; $('confirma-encerrar').hidden = true; $('acao-fixa').hidden = true; $('feito').hidden = false;
+      });
+    });
+  }
+
+  // ---------- Excluir a conta do adolescente (R5, nível 3) ----------
+  if (tela === 'R5' && pagina === 'excluir.html') {
+    var r5e = null, palavra = $('palavra'), exc = $('excluir');
+    var ligar5 = function () { if (!exc.hasAttribute('aria-busy')) exc.disabled = !(r5e && palavra.value.trim().toUpperCase() === 'EXCLUIR'); };
+    doAdolescente(function (a) { r5e = a; $('voltar').href = 'encerrar.html?v=' + encodeURIComponent(a.vinculo_id); ligar5(); });
+    palavra.addEventListener('input', function () { T.tela.limparErro(palavra); ligar5(); });
+    $('form-excluir').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!r5e || exc.disabled || exc.hasAttribute('aria-busy')) return;
+      $('salvar-erro').hidden = true;
+      T.tela.ocupado(exc, true, 'Pedindo a exclusão');
+      chamar('responsavel/excluir', { vinculo_id: r5e.vinculo_id, confirmacao: 'EXCLUIR' }).then(function (r) {
+        T.tela.ocupado(exc, false); ligar5();
+        if (!r.ok) { mostrarErro(r); return; }
+        $('apagar-em').textContent = diaMes(r.apagar_em);
+        $('form-excluir').hidden = true; document.querySelector('.pontos').hidden = true; $('acao-fixa').hidden = true; $('feito').hidden = false;
+      });
     });
   }
 })();
