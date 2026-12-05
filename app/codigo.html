@@ -17,14 +17,16 @@
 <body>
 <main class="tela tela--passo">
   <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" href="entrar.html"><svg class="icone" aria-hidden="true"><use href="../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
     <div class="passo" data-passo="16"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 100%"></span></span><span class="passo__numero">Passo 16 de 16</span></div>
     <h1>Digite o código</h1>
     <p class="texto-2">Mandamos um código de 6 números para <strong id="para-quem"></strong>. Ele vale 10 minutos.</p>
     <div class="campo">
       <label class="campo__rotulo" for="codigo">Código</label>
-      <input class="campo__entrada campo__entrada--codigo" id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+      <input class="campo__entrada campo__entrada--codigo" id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*">
       <span class="campo__erro" id="codigo-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
     </div>
+    <p class="texto-2" id="reenviado" role="status" hidden>Mandamos outro código. Confira o último e-mail do Toada.</p>
     <p class="texto-2">A conta é criada e começa o teste grátis de 7 dias, sem cartão.</p>
     <p class="texto-2" id="teste-adolescente" hidden>Para você, o teste começa quando o seu responsável confirmar.</p>
   </div>

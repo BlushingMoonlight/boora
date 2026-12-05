@@ -3,8 +3,9 @@
   Registrado por caminho relativo (app.js), com o escopo em app/ (DEC-103): nada começa na raiz do domínio.
   - As telas, o estilo, as fontes e os ícones ficam guardados para o app abrir sem internet. Cada versão nova do site
     troca o nome do guardado (VERSAO), e o antigo sai.
-  - As telas (HTML) vêm primeiro da rede, para a pessoa ver sempre a versão nova; sem rede, a guardada.
-  - O resto vem do guardado e se atualiza por trás.
+  - Tudo (telas, scripts, estilo, o config.js) vem primeiro da rede, para a tela nova nunca abrir com um script velho
+    nem com o endereço antigo da API; sem rede, a cópia guardada. Só as fontes e os ícones, que não mudam, vêm primeiro
+    do guardado.
   - A API (o n8n, outro endereço) nunca passa por aqui: só o que é deste site e só GET.
   - Os avisos (Web Push) entram no PR 25.
 */
@@ -27,16 +28,20 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+var FIXOS = /\.(woff2|svg|png)$/;   // fontes, ícones e marca: não mudam entre publicações
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(function (r) {
-      var copia = r.clone();
-      if (r.ok) caches.open(VERSAO).then(function (c) { c.put(req, copia); });
+  var url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (!FIXOS.test(url.pathname)) {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (r) {
+      if (r.ok) { var copia = r.clone(); caches.open(VERSAO).then(function (c) { c.put(req, copia); }); }
       return r;
     }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (r) { return r || caches.match('index.html'); });
+      return caches.match(req, { ignoreSearch: true }).then(function (r) {
+        return r || (req.mode === 'navigate' ? caches.match('index.html') : Response.error());
+      });
     }));
     return;
   }
