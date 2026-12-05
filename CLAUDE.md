@@ -23,6 +23,9 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - Toda entrega é um pull request em português. Nunca faça merge nem push direto na `main`: esta sessão abre o PR, roda
   o `verificar_design.mjs`, abre um revisor independente e para. O Merge é do orquestrador, com a CI verde.
 - Issues não ficam aqui.
+- O endereço da API (o n8n) nunca fica escrito aqui: o `assets/config.js` fica com `api: ''`, e a Action "Publicar o
+  site" grava o endereço do segredo `N8N_URL` só no que vai para o Pages (DEC-128 do `toada-sistema`). O
+  `verificar_design.mjs` recusa endereço de servidor em qualquer arquivo.
 - Se um PR daqui depende de um PR do `toada-sistema`, a ordem do Merge vai escrita na descrição.
 
 ## Sistema de design (Fase 2)

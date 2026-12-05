@@ -2,7 +2,7 @@ name: Publicar o site
 
 # Publica o site no GitHub Pages a cada Merge na main (e pelo "Run workflow"). O endereço da API não fica escrito no
 # repositório, que é público: a Action o lê do segredo N8N_URL e grava em assets/config.js só no que vai para o Pages
-# (DEC-103). O site continua montado pelo Jekyll, como na publicação pela branch que havia antes.
+# (DEC-128). O site continua montado pelo Jekyll, como na publicação pela branch que havia antes.
 on:
   push:
     branches: [main]
@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # A publicação não é cancelada no meio (ADR 0016): a seguinte espera.
 concurrency:
@@ -22,6 +20,9 @@ jobs:
   montar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
       - name: Gravar o endereço da API
@@ -30,8 +31,9 @@ jobs:
         run: |
           # Só https, sem barra no fim, sem caminho: o app junta /webhook/... (fluxo/arquitetura.md).
           URL="${N8N_URL%/}"
-          if ! printf '%s' "$URL" | grep -Eq '^https://[a-z0-9.-]+$'; then
-            echo "::error title=Segredo N8N_URL::Falta o segredo N8N_URL, ou ele não é um endereço https:// sem caminho (Settings › Secrets and variables › Actions)."
+          # O valor inteiro (uma linha só): nada além do endereço entra no config.js.
+          if [[ ! "$URL" =~ ^https://[a-z0-9.-]+$ ]]; then
+            echo "::error title=Segredo N8N_URL::Falta o segredo N8N_URL, ou ele não é um endereço https:// em minúsculas, sem porta e sem caminho (Settings › Secrets and variables › Actions)."
             exit 1
           fi
           printf '%s\n' "window.TOADA_CONFIG = Object.freeze({ api: '$URL' });" > assets/config.js
@@ -48,6 +50,9 @@ jobs:
   publicar:
     needs: montar
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     timeout-minutes: 10
     environment:
       name: github-pages
