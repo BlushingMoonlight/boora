@@ -53,17 +53,18 @@
     var f = faixa(c.data_nascimento, agora);
     var s = c.saude || {}, a = c.antes || {}, corpo = c.corpo || {};
     var gest = !!(s.gestacao && s.gestacao !== 'nao');
-    var renal = s.doenca_renal === true;
+    var renal = s.doenca_renal === true, coracao = s.problema_coracao === true;
     var insulina = a.diabetes_insulina === 'sim', ta = a.historico_ta === 'sim', remedio = a.remedio_emagrecer === 'sim';
     var imc = corpo.peso_kg && corpo.altura_cm ? corpo.peso_kg / Math.pow(corpo.altura_cm / 100, 2) : null;
     var adolescente = f === '14-17';
     return {
       faixa_etaria: f,
       adolescente: adolescente,
-      sem_deficit: adolescente || gest || renal || insulina || ta || remedio || (imc !== null && imc < 18.5),
+      // O problema no coração (triagem 3), mesmo com a liberação, entra no limite 11 (necessidades.md, condicoes-especiais.md).
+      sem_deficit: adolescente || gest || renal || coracao || insulina || ta || remedio || (imc !== null && imc < 18.5),
       sem_calorias_a_vista: adolescente || gest || ta,
       sem_meta_proteina_agua: renal,
-      sem_proteina_alta: gest || renal || insulina,
+      sem_proteina_alta: gest || renal || coracao || insulina,
       gestacao: gest, renal: renal, insulina: insulina, ta: ta, remedio: remedio,
       prefere_nao_dizer: ['diabetes_insulina', 'remedio_emagrecer', 'historico_ta'].some(function (k) { return a[k] === 'nao_dizer'; }),
       modo_cuidado: modoCuidado(c),
@@ -171,7 +172,9 @@
     var dias = Math.max(1, Math.min(7, Number(c.dias_treino) || 1));
     var temMusc = mods.indexOf('musculacao') !== -1;
     var cardio = ['corrida', 'bike', 'caminhada'].filter(function (x) { return mods.indexOf(x) !== -1; });
-    var extra = r.adolescente ? 1.05 : 1.10;   // o maior treino da primeira semana: o começo da faixa + 10% (14 a 17: + 5%)
+    var extra = r.adolescente ? 1.05 : 1.10;
+    // O treino mais longo nunca passa de 21,1 km fora do Modo profissional; de 14 a 17, de 10 km (treino/adolescentes.md).
+    var tetoKm = r.adolescente ? 10 : 21.1;   // o maior treino da primeira semana: o começo da faixa + 10% (14 a 17: + 5%)
 
     // Quantos dias de musculação: o nível manda mais que os dias (iniciante até 3; quem já treina até 5; 14 a 17, até 3).
     var teto = r.adolescente ? 3 : ((exp.musculacao || {}).experiencia === 'ja_treina' ? 5 : 3);
@@ -202,7 +205,7 @@
           var bc = BASE_CORRIDA[e.maior_treino_recente];
           if (!bc) { outros.push({ tipo: 'corrida', titulo: 'Corrida · do zero aos 5 km', sub: 'Semana 1: caminhada e corrida alternadas' }); continue; }
           var item = k === 0
-            ? { tipo: 'corrida', titulo: 'Corrida leve, a mais longa', sub: 'até ' + km(Math.min(bc * extra, 21.1)) + ' km, pela fala', longo: true }
+            ? { tipo: 'corrida', titulo: 'Corrida leve, a mais longa', sub: 'até ' + km(Math.min(bc * extra, tetoKm)) + ' km, pela fala', longo: true }
             : { tipo: 'corrida', titulo: 'Corrida leve', sub: 'mais curta que a longa, pela fala' };
           (item.longo ? longos : outros).push(item);
           continue;

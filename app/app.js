@@ -185,8 +185,15 @@
   // As respostas do começo ficam neste aparelho até a conta existir (entrada.md: "Até aqui, nada saiu do seu
   // aparelho"). As telas do Começo (PR 7) gravam aqui; a confirmação do código manda só o que o workflow 10 usa.
   var COMECO = 'toada-comeco';
-  T.comeco = function () { return ler(COMECO) || null; };
-  T.guardarComeco = function (c) { gravar(COMECO, c); };
+  // Quem para no meio do Começo não deixa dado de saúde no aparelho para sempre: sem mexer por 7 dias, sai (o que já
+  // espera para subir, depois de entrar, não sai por isso).
+  var PRAZO_COMECO = 7 * 24 * 3600 * 1000;
+  T.comeco = function () {
+    var c = ler(COMECO);
+    if (c && !c.pendente && c.atualizado && Date.now() - Date.parse(c.atualizado) > PRAZO_COMECO) { gravar(COMECO, null); return null; }
+    return c || null;
+  };
+  T.guardarComeco = function (c) { c.atualizado = new Date().toISOString(); gravar(COMECO, c); };
   T.esquecerComeco = function () { gravar(COMECO, null); gravar(DO_COMECO, null, sessionStorage); };
   // A marca de quem chegou ao e-mail pelo passo 14 (o fim do Começo). Sem ela ("Já tenho conta"), as respostas que
   // estiverem no aparelho são de outra vez, ou de outra pessoa: não vão com o código e saem daqui depois de entrar.
@@ -226,7 +233,8 @@
     var c = T.comeco(), s = T.sessao();
     if (!c || !c.pendente || !s || s.estado === 'aguardando_responsavel' || c.faixa_etaria !== '18+') return Promise.resolve();
     return T.chamar('comeco', { origem: 'comeco', dados: T.dadosDoComeco(c) }).then(function (r) {
-      var tentarDepois = !r.ok && (r.motivo === 'sem_internet' || r.status === 0 || r.status >= 500 || r.status === 404 || r.status === 401);
+      var tentarDepois = !r.ok && (r.motivo === 'sem_internet' || r.motivo === 'aguardando_responsavel' || r.status === 0 ||
+        r.status >= 500 || r.status === 404 || r.status === 401);
       if (!tentarDepois) T.esquecerComeco();
     });
   };
@@ -251,7 +259,7 @@
     var pedido = new URLSearchParams(location.search);
     if (pedido.get('sessao') === 'acabou') document.getElementById('sessao-acabou').hidden = false;
     // O Voltar: quem veio do Começo volta à proposta (passo 14); quem veio de "Já tenho conta", à abertura.
-    if (T.veioDoComeco()) document.getElementById('voltar').setAttribute('href', 'comeco/proposta.html');
+    if (T.veioDoComeco()) document.getElementById('voltar').setAttribute('href', 'comeco/' + (T.comeco().ultimo_passo || 'proposta.html'));
     var antes = ler(EMAIL, sessionStorage);
     if (antes) campo.value = antes;
     var conferir = function () { if (!botao.hasAttribute('aria-busy')) botao.disabled = campo.value.trim() === ''; };

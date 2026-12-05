@@ -61,6 +61,9 @@
   // O próximo passo que vale para a pessoa; depois do último, o e-mail (passo 15).
   function proximo(id) {
     for (var i = indice(id) + 1; i < PASSOS.length; i++) if (PASSOS[i].vale()) return PASSOS[i].id + '.html';
+    // O último passo que valeu fica guardado: é para onde o "Voltar" do e-mail leva.
+    c.ultimo_passo = PASSOS[indice(id)] && PASSOS[indice(id)].vale() ? id + '.html' : anterior(id);
+    guardar();
     T.marcarFimDoComeco();
     return '../entrar.html';
   }
@@ -100,13 +103,28 @@
     if (el) el.checked = true;
   }
 
-  // Escolha única que já avança (entrada.md): objetivo, onde treina, dias, rotina.
+  // Escolher já avança (entrada.md), mas só com um toque ou com Espaço ou Enter: andar pelas opções com as setas
+  // marca sem sair da tela (WCAG 3.2.2). Tocar na opção que já estava marcada também avança (quem voltou para corrigir
+  // outra resposta não fica preso aqui).
+  function aoEscolher(grupo, feito) {
+    var porSeta = false;
+    grupo.addEventListener('keydown', function (ev) {
+      porSeta = /^Arrow/.test(ev.key);
+      if (ev.target.type === 'radio' && ev.key === 'Enter') { ev.preventDefault(); ev.target.checked = true; feito(ev.target); }
+    });
+    grupo.addEventListener('pointerdown', function () { porSeta = false; });
+    // O toque (no rótulo ou na bolinha) e o Espaço chegam como click; a seta, não avança.
+    grupo.addEventListener('click', function (ev) {
+      if (ev.target.tagName === 'INPUT' && ev.target.type === 'radio' && !porSeta) feito(ev.target);
+      porSeta = false;
+    });
+  }
   var CAMPO = { objetivo: 'objetivo', local_treino: 'local', dias_treino: 'dias', rotina_trabalho: 'rotina' };
   document.querySelectorAll('[data-escolha]').forEach(function (grupo) {
     var chave = grupo.dataset.escolha, name = CAMPO[chave];
     marcar(name, c[chave]);
-    grupo.addEventListener('change', function () {
-      var v = marcado(name);
+    aoEscolher(grupo, function (el) {
+      var v = el.value;
       c[chave] = chave === 'dias_treino' ? Number(v) : v;
       if (chave === 'objetivo' && v !== 'perder_gordura') { delete c.antes; delete c.ritmo_objetivo; }
       guardar();
@@ -214,14 +232,16 @@
         marcar('maior-' + m, e.maior_treino_recente);
       });
       // Avança quando todas as perguntas que aparecem estão respondidas (entrada.md: "escolher tudo avança").
-      document.querySelector('[data-escolha-tudo]').addEventListener('change', function (ev) {
+      var bloco = document.querySelector('[data-escolha-tudo]');
+      bloco.addEventListener('change', function (ev) {
         var nome = ev.target.name, v = ev.target.value;
         var mod = nome.replace(/^(exp|maior)-/, '');
         exp[mod] = exp[mod] || {};
         if (nome.indexOf('exp-') === 0) exp[mod].experiencia = v; else exp[mod].maior_treino_recente = v;
         guardar();
-        var tudo = grupos.every(function (g) { return g.querySelector('input:checked'); });
-        if (tudo) seguir(tela);
+      });
+      aoEscolher(bloco, function () {
+        if (grupos.every(function (g) { return g.querySelector('input:checked'); })) seguir(tela);
       });
     },
 
