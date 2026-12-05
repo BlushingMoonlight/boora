@@ -18,6 +18,9 @@
 //   9. emoji no texto das telas (DEC-050);
 //  10. tela sem o seu "hoje" (<html data-hoje="AAAA-MM-DD">), ou data de registro depois dele. Plano futuro (o ciclo,
 //      a troca do treino) leva data-futuro no elemento e fica liberado (revisão do #78).
+//  11. endereço de servidor escrito no repositório (público): nenhum endereço do sslip ou do nip, IPv4 nem caminho de webhook, em
+//      nenhum arquivo de texto, e o assets/config.js com a API
+//      vazia; a Action "Publicar o site" grava o endereço do segredo N8N_URL só no que vai para o Pages (DEC-128).
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -244,6 +247,29 @@ async function conferirPaginas() {
     }
   }
   await nav.close(); servidor.close();
+}
+
+// ---------- 11. Nenhum endereço de servidor no repositório ----------
+{
+  // Todo arquivo de texto do repositório (também prototipo/direcoes/, que é publicado). O IPv4 só conta sem dígito nem
+  // ponto colado (assim a versão 1.2.3 e o caminho de SVG "0.5.5.5.5" não contam).
+  const SERVIDOR = /\b(?:sslip|nip)\.io\b|(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])|\/webhook\/[a-z]/i;
+  const { execFileSync } = await import('node:child_process');
+  let todos;
+  try { todos = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: RAIZ, encoding: 'utf8' }).split('\n').filter(Boolean); }
+  catch (e) { todos = listar('.', ['']); }
+  for (const arq of todos) {
+    let txt;
+    try { txt = fs.readFileSync(path.join(RAIZ, arq)); } catch (e) { continue; }
+    if (txt.includes(0)) continue;   // binário (fonte, imagem)
+    txt.toString('utf8').split('\n').forEach((l, i) => {
+      if (l.includes('const SERVIDOR =')) return;   // a própria regra
+      if (SERVIDOR.test(l)) erro(`${arq}:${i + 1}`, 'endereço de servidor escrito no repositório público (vai pelo segredo N8N_URL, DEC-128)');
+    });
+  }
+  const cfg = path.join(RAIZ, 'assets/config.js');
+  if (!fs.existsSync(cfg)) erro('assets/config.js', 'falta o arquivo da configuração do app');
+  else if (!/api:\s*''/.test(fs.readFileSync(cfg, 'utf8'))) erro('assets/config.js', "a API fica vazia no repositório (api: ''); o endereço entra só na publicação");
 }
 
 if (!SO_ESTATICO) await conferirPaginas();
