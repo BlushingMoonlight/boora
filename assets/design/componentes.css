@@ -211,6 +211,10 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .linha--destaque .linha__titulo { font-family: var(--fonte-titulo); font-size: var(--titulo-3); font-weight: var(--peso-titulo); }
 .linha[aria-disabled="true"] { color: var(--cor-texto-2); cursor: not-allowed; }
 
+/* Grupo de linhas com um título curto em cima (o índice de Você, o que vale sempre de 14 a 17; DEC-121) */
+.grupo { display: flex; flex-direction: column; gap: var(--esp-2); }
+.grupo__titulo { font-family: var(--fonte-texto); font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+
 /* ---------- Formulário: uma coluna, rótulo em cima, erro com ícone e palavra ---------- */
 .campo { display: flex; flex-direction: column; gap: var(--esp-1); }
 .campo__rotulo { font-weight: var(--peso-forte); }
@@ -235,6 +239,18 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .opcao input { width: var(--icone-pequeno); height: var(--icone-pequeno); accent-color: var(--cor-destaque); margin: 0; }
 .opcao:has(input:checked) { background: var(--cor-destaque-suave); box-shadow: inset 0 0 0 var(--borda-foco) var(--cor-destaque); }
 .opcao:has(input:disabled) { color: var(--cor-texto-2); cursor: not-allowed; }
+
+/* Chaves numa lista só (os avisos de Você, as permissões do responsável; DEC-121): as opções juntas, separadas por linhas
+   finas; o estado é a caixa marcada, sem moldura em volta */
+.opcoes--lista { gap: 0; }
+.opcoes--lista legend { margin-bottom: var(--esp-2); }
+.opcoes--lista .opcao { border-radius: 0; box-shadow: none; }
+.opcoes--lista .opcao + .opcao { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.opcoes--lista .opcao:first-of-type { border-radius: var(--raio) var(--raio) 0 0; }
+.opcoes--lista .opcao:last-of-type { border-radius: 0 0 var(--raio) var(--raio); }
+.opcoes--lista .opcao:has(input:checked) { background: var(--cor-superficie); box-shadow: none; }
+.opcoes--lista .opcao + .opcao:has(input:checked) { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.opcoes--lista .campo__ajuda { margin-top: var(--esp-2); }
 
 /* Interruptor (liga e salva na hora) */
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); min-height: var(--alvo-principal); cursor: pointer; }
@@ -445,20 +461,15 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
 
-/* ---------- Redesenho da seção 6 (DEC-115; prancheta em prototipo/pranchetas/secao-6/) ----------
-   Variantes e peças novas, ao lado dos componentes de sempre: as telas de Você e da área do responsável em
-   prototipo/voce/ e prototipo/responsavel/ continuam como estão (o ponto de partida). Quando o Jean aprovar a prancheta,
-   cada variante vira o padrão do seu componente, uma vez. */
-/* Grupo de linhas com um título curto em cima (o índice de Você, os limites fixos do responsável) */
-.grupo { display: flex; flex-direction: column; gap: var(--esp-2); }
-.grupo__titulo { font-family: var(--fonte-texto); font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
-/* Chaves numa lista só: as opções juntas, separadas por linhas finas; o estado é a caixa marcada, sem moldura em volta */
-.opcoes--lista { gap: 0; }
-.opcoes--lista legend { margin-bottom: var(--esp-2); }
-.opcoes--lista .opcao { border-radius: 0; box-shadow: none; }
-.opcoes--lista .opcao + .opcao { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
-.opcoes--lista .opcao:first-of-type { border-radius: var(--raio) var(--raio) 0 0; }
-.opcoes--lista .opcao:last-of-type { border-radius: 0 0 var(--raio) var(--raio); }
-.opcoes--lista .opcao:has(input:checked) { background: var(--cor-superficie); box-shadow: none; }
-.opcoes--lista .opcao + .opcao:has(input:checked) { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
-.opcoes--lista .campo__ajuda { margin-top: var(--esp-2); }
+/* ---------- Redesenho da seção 7 (DEC-115; prancheta em prototipo/pranchetas/secao-7/) ----------
+   Variantes e peças novas, ao lado dos componentes de sempre: as telas do administrador em prototipo/admin/ continuam
+   como estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
+/* O administrador no iPad: os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
+   baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna, como hoje. */
+@media (min-width: 760px) {
+  .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .tela--admin > .tela__conteudo > :not(.bloco) { grid-column: 1 / -1; }
+}
+/* Só na prancheta: a moldura de uma tela de iPad em pé, para ver as duas colunas */
+.prancheta__tela--ipad { max-width: var(--prancheta-ipad-largura); }
+.prancheta__tela--ipad .prancheta__quadro { height: var(--prancheta-ipad-altura); }
