@@ -118,12 +118,13 @@
         mandando = false; campo.removeAttribute('aria-busy');
         if (r.ok && r.token) {
           // A sessão de antes neste aparelho (outro e-mail ou a mesma pessoa) sai também no servidor.
+          // Espera o "sair" antes de trocar de página, para a troca não cortar o pedido.
           var antiga = sessao();
-          if (antiga && antiga.token !== r.token) T.chamar('sair', {}, { token: antiga.token });
+          var saiu = (antiga && antiga.token !== r.token) ? T.chamar('sair', {}, { token: antiga.token }) : Promise.resolve();
           gravar(SESSAO, { token: r.token, email: email, desde: new Date().toISOString() }, localStorage);
           gravar(EMAIL, null, sessionStorage);
           // Um convite só esperando: direto à confirmação, para confirmar do e-mail em 4 toques (DEC-091, DEC-138).
-          T.chamar('responsavel/area', {}, { token: r.token }).then(function (a) {
+          saiu.then(function () { return T.chamar('responsavel/area', {}, { token: r.token }); }).then(function (a) {
             var esperam = (a.ok && Array.isArray(a.adolescentes)) ? a.adolescentes.filter(function (x) { return x.estado === 'convidado'; }) : [];
             location.replace(esperam.length === 1 ? 'confirmar.html?v=' + encodeURIComponent(esperam[0].vinculo_id) : 'index.html');
           });

@@ -47,7 +47,8 @@
       if (r.ok) { location.replace('hoje.html'); return; }
       // O responsável já confirmou (de outro aparelho): a conta abre, o começo sobe, e segue para o Hoje.
       if (r.motivo === 'ja_confirmado') { T.contaAbriu(); T.subirComeco().then(function () { location.replace('hoje.html'); }); return; }
-      if (r.motivo === 'so_14_a_17') { T.contaAbriu(); }
+      // Fez 18 com a sessão de antes: a conta não espera mais responsável; a sessão passa a ser de 18+ e segue para o Hoje.
+      if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('hoje.html'); return; }
       T.tela.ocupado(botao, false); conferir();
       T.tela.mostrarErro(campo, texto(r)); campo.focus();
     });

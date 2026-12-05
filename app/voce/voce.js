@@ -215,6 +215,7 @@
         T.tela.ocupado(b, false);
         if (r.ok) { $('reenviado').hidden = false; carregarV12(); return; }
         if (r.motivo === 'ja_confirmado') { carregarV12(); return; }
+        if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('index.html'); return; }
         if (r.motivo === 'muitos_pedidos_rede' && (Number(r.espera_minutos) || 0) > 60) { avisar('acao-erro', 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'); return; }
         avisar('acao-erro', Object.prototype.hasOwnProperty.call(ERROS_CONVITE, r.motivo) ? ERROS_CONVITE[r.motivo] : ERROS_CONVITE.erro);
       });

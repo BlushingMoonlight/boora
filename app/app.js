@@ -80,6 +80,8 @@
   };
   T.esquecerSessao = function () { gravar(SESSAO, null); };
   // De 14 a 17: o responsável confirmou (V12 ficou sabendo pelo workflow 15). A conta abre neste aparelho também.
+  // Fez 18 anos com a sessão aberta (o servidor recusou o convite com so_14_a_17): a sessão passa a ser de 18+ e abre.
+  T.fezDezoito = function () { var s = T.sessao(); if (s) { s.faixa_etaria = '18+'; s.estado = 'ativa'; gravar(SESSAO, s); } };
   T.contaAbriu = function () { var s = T.sessao(); if (s && s.estado !== 'ativa') { s.estado = 'ativa'; gravar(SESSAO, s); } };
   // O porteiro recusou: o token não vale mais. Os dados da pessoa continuam no servidor; a fila continua aqui.
   T.sessaoAcabou = function () {
