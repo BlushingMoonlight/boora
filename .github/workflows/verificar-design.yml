@@ -2,7 +2,10 @@ name: Verificar design
 
 # Roda em todo PR (DEC-039): cores, tamanhos, espaços, raios, sombras e tempos só dos tokens; contraste;
 # alvo de 44 px; texto de 12 px ou mais; sem rolar para o lado; um botão principal por tela; data gerada;
-# palavras proibidas. Ver scripts/verificar_design.mjs.
+# palavras proibidas; nenhum endereço de servidor. Ver scripts/verificar_design.mjs.
+# Econômico (ADR 0016): a parte estática (leve) roda em todo PR; a das páginas (Playwright, pesada) só depois dela e
+# só quando o PR mexe em tela, estilo ou script de tela. Os testes completos na main rodam uma vez por dia pela
+# "Conferir a Fase 2" do toada-sistema, que roda este verificador inteiro na main do toada.
 on:
   pull_request:
   workflow_dispatch:
@@ -10,17 +13,71 @@ on:
 permissions:
   contents: read
 
+# O PR que recebe um commit novo cancela a conferência velha.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verificar:
+  leve:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      telas: ${{ steps.mudou.outputs.telas }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Instalar o Playwright e o Chromium
+      - name: Conferir o design (parte estática)
+        run: node scripts/verificar_design.mjs --estatico
+      - name: O PR mexe em tela?
+        id: mudou
         run: |
-          npm install --no-audit --no-fund
-          npx playwright install --with-deps chromium
-      - name: Conferir o design
+          if [ "${{ github.event_name }}" != "pull_request" ]; then echo "telas=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git diff --name-only "origin/${{ github.base_ref }}...HEAD" > /tmp/mudou.txt
+          cat /tmp/mudou.txt
+          # prototipo/direcoes/ fica de fora do verificador (o registro da etapa 1): não conta.
+          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|assets/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
+            echo "telas=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "telas=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  telas:
+    needs: leve
+    if: needs.leve.outputs.telas == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package.json
+      # O Chromium em cache: restaura antes e guarda logo depois de instalar, mesmo se a conferência falhar depois.
+      - name: Restaurar o Chromium do Playwright
+        id: chromium
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
+      - name: Instalar o Playwright
+        run: npm install --no-audit --no-fund
+      - name: Instalar o Chromium (sem cache)
+        if: steps.chromium.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Guardar o Chromium do Playwright
+        if: steps.chromium.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.chromium.outputs.cache-primary-key }}
+      - name: Instalar só o que o Chromium precisa do sistema (com cache)
+        if: steps.chromium.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - name: Conferir o design (as páginas)
         run: node scripts/verificar_design.mjs
