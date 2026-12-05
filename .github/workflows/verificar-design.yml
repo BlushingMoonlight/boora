@@ -39,7 +39,8 @@ jobs:
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "telas=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > /tmp/mudou.txt
           cat /tmp/mudou.txt
-          if grep -qE '^(prototipo/|assets/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)' /tmp/mudou.txt; then
+          # prototipo/direcoes/ fica de fora do verificador (o registro da etapa 1): não conta.
+          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|assets/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
             echo "telas=true" >> "$GITHUB_OUTPUT"
           else
             echo "telas=false" >> "$GITHUB_OUTPUT"
@@ -57,9 +58,10 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: package.json
-      - name: Guardar o Chromium do Playwright
+      # O Chromium em cache: restaura antes e guarda logo depois de instalar, mesmo se a conferência falhar depois.
+      - name: Restaurar o Chromium do Playwright
         id: chromium
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package.json') }}
@@ -68,6 +70,12 @@ jobs:
       - name: Instalar o Chromium (sem cache)
         if: steps.chromium.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+      - name: Guardar o Chromium do Playwright
+        if: steps.chromium.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.chromium.outputs.cache-primary-key }}
       - name: Instalar só o que o Chromium precisa do sistema (com cache)
         if: steps.chromium.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
