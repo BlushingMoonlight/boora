@@ -31,10 +31,8 @@
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
     email_falhou: 'Não deu para mandar o e-mail do pedido, e a conta continua como estava. Tente de novo em alguns minutos.',
     responsavel_retirou: 'Quem tirou esta permissão foi o seu responsável. Só o responsável pode dar de novo.',
-    erro: 'Não deu para carregar agora.',
+    erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
-  // A versão do texto do consentimento de saúde, a mesma do passo 3 do começo (comeco.js).
-  var VERSAO_SAUDE = 'saude-v1-rascunho';
   var erroDe = function (r) { return Object.prototype.hasOwnProperty.call(ERROS, r.motivo) ? ERROS[r.motivo] : ERROS.erro; };
   function avisar(id, texto) { var a = $(id); a.querySelector('[data-texto]').textContent = texto; a.hidden = !texto; }
   // Datas sempre no horário de Brasília.
@@ -71,16 +69,10 @@
       var a = document.createElement('a'); a.className = 'botao botao--texto'; a.textContent = 'Retirar';
       a.href = 'retirar.html?tipo=' + encodeURIComponent(c.tipo); el.appendChild(a);
     }
-    // O de saúde retirado se dá de novo aqui mesmo (DEC-136); de 14 a 17, só se foi o próprio adolescente que retirou.
+    // O de saúde retirado se dá de novo pela tela com o texto do passo 3 (DEC-136); de 14 a 17, só se foi o próprio
+    // adolescente que retirou.
     if (!c.dado && c.tipo === 'saude' && c.por !== 'responsavel') {
-      var d = document.createElement('button'); d.type = 'button'; d.className = 'botao botao--texto'; d.textContent = 'Dar de novo';
-      d.addEventListener('click', function () {
-        d.disabled = true; avisar('lista-erro', '');
-        T.chamar('consentimentos/mudar', { tipo: 'saude', dado: true, versao: VERSAO_SAUDE }).then(function (r) {
-          if (r.ok) { carregar(); return; }
-          d.disabled = false; avisar('lista-erro', erroDe(r));
-        });
-      });
+      var d = document.createElement('a'); d.className = 'botao botao--texto'; d.textContent = 'Dar de novo'; d.href = 'dar-saude.html';
       el.appendChild(d);
     }
     return el;
@@ -131,11 +123,26 @@
     });
   }
 
+  // ---------- Dar de novo a permissão dos dados de saúde (V10, variante) ----------
+  if (tela === 'V10' && pagina === 'dar-saude.html') {
+    var concordo = $('concordo'), dar = $('dar');
+    concordo.addEventListener('change', function () { if (!dar.hasAttribute('aria-busy')) dar.disabled = !concordo.checked; });
+    $('form-dar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!concordo.checked || dar.hasAttribute('aria-busy')) return;
+      T.tela.ocupado(dar, true, 'Salvando'); avisar('dar-erro', '');
+      T.chamar('consentimentos/mudar', { tipo: 'saude', dado: true, versao: T.VERSAO_SAUDE }).then(function (r) {
+        if (r.ok) { location.replace('privacidade.html'); return; }
+        T.tela.ocupado(dar, false); dar.disabled = !concordo.checked; avisar('dar-erro', erroDe(r));
+      });
+    });
+  }
+
   // ---------- Excluir conta (V11) ----------
   if (tela === 'V11' && pagina === 'excluir.html') {
     var campo = $('palavra'), botao = $('excluir');
     var certa = function () { return campo.value.trim().toUpperCase() === 'EXCLUIR'; };
-    campo.addEventListener('input', function () { T.tela.limparErro(campo); if (!botao.hasAttribute('aria-busy')) botao.disabled = !certa(); });
+    campo.addEventListener('input', function () { T.tela.limparErro(campo); avisar('excluir-erro', ''); if (!botao.hasAttribute('aria-busy')) botao.disabled = !certa(); });
     $('form-excluir').addEventListener('submit', function (e) {
       e.preventDefault();
       if (!certa() || botao.hasAttribute('aria-busy')) return;
@@ -143,12 +150,14 @@
       T.chamar('conta/excluir', { confirmacao: 'EXCLUIR' }).then(function (r) {
         if (r.ok) {
           // A conta saiu deste aparelho: a sessão e o que esperava para subir.
-          T.esquecerSessao(); T.esquecerComeco();
+          // A conta saiu deste aparelho: a fila do que esperava para subir também.
+          var dono = (T.sessao() || {}).email; T.fila.esquecerDe(dono); T.esquecerSessao(); T.esquecerComeco();
           location.replace('excluir-pedido.html' + (r.apagar_em ? '?ate=' + encodeURIComponent(r.apagar_em) : ''));
           return;
         }
+        // A palavra está certa: o erro é do envio (o e-mail, a rede), num aviso acima do botão, não no campo.
         T.tela.ocupado(botao, false); botao.disabled = !certa();
-        T.tela.mostrarErro(campo, erroDe(r));
+        avisar('excluir-erro', erroDe(r));
       });
     });
   }

@@ -23,6 +23,7 @@
     <form id="form-excluir" novalidate>
       <div class="campo"><label class="campo__rotulo" for="palavra">Escreva EXCLUIR para confirmar</label><input class="campo__entrada" id="palavra" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="campo__erro" id="palavra-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
     </form>
+    <div class="aviso aviso--risco" id="excluir-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
   </div>
   <div class="acao-fixa">
     <button class="botao botao--principal" type="submit" form="form-excluir" id="excluir" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Excluir conta e dados</span></button>
