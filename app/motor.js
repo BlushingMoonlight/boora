@@ -48,7 +48,7 @@
   // O modo cuidado: pediu liberação e a pessoa ainda não tem (entrada.md, passo 12).
   function modoCuidado(c) { return pedeLiberacao(c.saude) && (c.saude || {}).liberacao_medica !== 'tem'; }
 
-  // O que o motor nunca propõe para esta pessoa (o mesmo que toada.restricoes, no servidor, sql/007).
+  // O que o motor nunca propõe para esta pessoa (o mesmo que toada.restricoes, no servidor, sql/008).
   function restricoes(c, agora) {
     var f = faixa(c.data_nascimento, agora);
     var s = c.saude || {}, a = c.antes || {}, corpo = c.corpo || {};
