@@ -449,6 +449,17 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 .mais summary { min-height: var(--alvo-min); display: flex; align-items: center; color: var(--cor-destaque); font-weight: var(--peso-forte); cursor: pointer; }
 .mais[open] { display: flex; flex-direction: column; gap: var(--esp-3); }
 
+/* ---------- Administrador (seção 7, DEC-122) ---------- */
+/* No iPad (760 px ou mais), os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
+   baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna. Só nas 7 telas
+   aprovadas (o Hoje do administrador, a ficha da pessoa, Assinaturas, Custo de IA, Polar e Segurança das pessoas). */
+@media (min-width: 760px) {
+  .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .tela--admin > .tela__conteudo > :not(.bloco) { grid-column: 1 / -1; }
+}
+/* Na coluna estreita, um botão de texto longo quebra em duas linhas: centrado e com folga em cima e embaixo */
+.tela--admin .bloco .botao { text-align: center; padding-block: var(--esp-2); }
+
 /* ---------- Prancheta (só no protótipo): todas as telas de uma seção, lado a lado ---------- */
 .prancheta { min-height: 100dvh; padding: var(--esp-6) var(--margem-tela) var(--esp-8); display: flex; flex-direction: column; gap: var(--esp-7); }
 .prancheta__cabeca { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--largura-conteudo); }
@@ -460,16 +471,6 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
   box-shadow: inset 0 0 0 var(--borda) var(--cor-linha); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
-
-/* ---------- Redesenho da seção 7 (DEC-115; prancheta em prototipo/pranchetas/secao-7/) ----------
-   Variantes e peças novas, ao lado dos componentes de sempre: as telas do administrador em prototipo/admin/ continuam
-   como estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
-/* O administrador no iPad: os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
-   baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna, como hoje. */
-@media (min-width: 760px) {
-  .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  .tela--admin > .tela__conteudo > :not(.bloco) { grid-column: 1 / -1; }
-}
-/* Só na prancheta: a moldura de uma tela de iPad em pé, para ver as duas colunas */
+/* A moldura de uma tela de iPad em pé, para ver as duas colunas (a prancheta da seção 7, DEC-122) */
 .prancheta__tela--ipad { max-width: var(--prancheta-ipad-largura); }
 .prancheta__tela--ipad .prancheta__quadro { height: var(--prancheta-ipad-altura); }
