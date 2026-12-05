@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-tela="R5" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Encerrar o vínculo ou excluir a conta · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span data-nome>Início</span></a><span class="cabecalho__titulo">Encerrar o vínculo ou excluir a conta</span></header>
+    <p class="texto-2" id="carregando" role="status">Carregando.</p>
+    <div class="bloco falhou" id="erro-carregar" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo" data-titulo>Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <div class="conteudo" id="passo-explica">
+    <ul class="pontos"><li>Sem o vínculo, a conta de <span data-nome></span> volta a esperar um responsável: a conversa com a Dani, as fotos e os avisos fecham; o resto continua.</li><li><span data-nome></span> recebe um e-mail na hora e pode convidar outro responsável.</li><li>Sem outro responsável em 90 dias, a conta é apagada, com e-mails antes. Até lá, os dados ficam guardados.</li><li>Você deixa de ver a conta de <span data-nome></span>.</li></ul>
+    </div>
+    <div class="aviso aviso--risco" id="confirma-encerrar" role="alert" hidden><div class="aviso__corpo"><span class="aviso__titulo">Encerrar o vínculo agora?</span><p>Você deixa de acompanhar a conta de <span data-nome></span>, e ela volta a esperar um responsável.</p><button class="botao botao--texto" type="button" id="nao-encerrar">Voltar</button></div></div>
+    <div class="perigo" id="perigo-excluir"><a class="botao botao--perigo" id="ir-excluir" href="excluir.html"><span>Excluir a conta de <span data-nome></span></span></a></div>
+    <div class="bloco" id="feito" role="status" hidden><p class="falhou__titulo">Vínculo encerrado</p><p><span data-nome></span> recebeu um e-mail e pode convidar outro responsável. Sem outro adolescente, a sua área fecha.</p><a class="botao botao--texto" href="index.html">Início</a></div>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><div class="aviso__corpo"><p data-texto></p></div></div>
+    </div>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acao-fixa" hidden>
+    <button class="botao botao--principal" type="button" id="encerrar"><span data-rotulo>Encerrar o vínculo</span></button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="responsavel.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

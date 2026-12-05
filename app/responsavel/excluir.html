@@ -1,0 +1,41 @@
+<!doctype html>
+<html data-tela="R5" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Excluir a conta · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span>Voltar</span></a><span class="cabecalho__titulo">Excluir a conta</span></header>
+    <p class="texto-2" id="carregando" role="status">Carregando.</p>
+    <div class="bloco falhou" id="erro-carregar" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo" data-titulo>Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <ul class="pontos"><li>Tudo de <span data-nome></span> será apagado: perfil, corpo, comida, treinos, conversa, memória e fotos.</li><li>O e-mail com o Desfazer vai para você agora. Você tem 7 dias para desfazer; no 8º dia, a exclusão acontece e não dá para voltar.</li><li><span data-nome></span> recebe um aviso e pode baixar os próprios dados nesses 7 dias.</li></ul>
+    <form id="form-excluir" novalidate>
+      <div class="campo"><label class="campo__rotulo" for="palavra">Escreva EXCLUIR para confirmar</label><input class="campo__entrada" id="palavra" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="campo__erro" id="palavra-erro" role="alert"><span data-texto></span></span></div>
+    </form>
+    <div class="bloco" id="feito" role="status" hidden><p class="falhou__titulo">Pedido feito</p><p>O e-mail com o Desfazer foi para você. A conta de <span data-nome></span> será apagada em <span id="apagar-em"></span>.</p><a class="botao botao--texto" href="index.html">Início</a></div>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><div class="aviso__corpo"><p data-texto></p></div></div>
+    </div>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acao-fixa" hidden>
+    <button class="botao botao--principal" type="submit" form="form-excluir" id="excluir" disabled><span data-rotulo>Excluir a conta e os dados</span></button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="responsavel.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

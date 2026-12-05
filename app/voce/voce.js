@@ -67,7 +67,7 @@
     var ti = document.createElement('span'); ti.className = 'linha__titulo'; ti.textContent = t.titulo;
     var sub = document.createElement('span'); sub.className = 'linha__sub';
     sub.textContent = c.dado ? t.sub + ' · aceito em ' + diaMes(c.registrado_em)
-      : (c.por === 'responsavel' ? 'Retirada pelo responsável em ' : 'Retirada em ') + diaMes(c.registrado_em);
+      : c.por === 'responsavel' ? 'Retirada pelo responsável em ' + diaMes(c.registrado_em) : 'Retirada em ' + diaMes(c.registrado_em);
     texto.appendChild(ti); texto.appendChild(sub); el.appendChild(texto);
     if (c.dado && t.sem) {
       var a = document.createElement('a'); a.className = 'botao botao--texto'; a.textContent = 'Retirar';
@@ -153,9 +153,8 @@
       T.tela.ocupado(botao, true, 'Excluindo');
       T.chamar('conta/excluir', { confirmacao: 'EXCLUIR' }).then(function (r) {
         if (r.ok) {
-          // A conta saiu deste aparelho: a sessão e o que esperava para subir.
           // A conta saiu deste aparelho: a fila do que esperava para subir também.
-          var dono = (T.sessao() || {}).email; T.fila.esquecerDe(dono); T.esquecerSessao(); T.esquecerComeco();
+          var dono = (T.sessao() || {}).email; T.fila.esquecerDe(dono); T.tempo.esquecer(); T.esquecerSessao(); T.esquecerComeco();
           location.replace('excluir-pedido.html' + (r.apagar_em ? '?ate=' + encodeURIComponent(r.apagar_em) : ''));
           return;
         }
@@ -166,6 +165,7 @@
     });
   }
 
+  var minutos = function (n) { n = Number(n) || 0; var h = Math.floor(n / 60), m = n % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
   // ---------- Responsável (V12, de 14 a 17) ----------
   if (tela === 'V12') {
     var acao = $('acao'), estadoAtual = '';
@@ -188,6 +188,17 @@
         T.contaAbriu(); T.subirComeco();
       } else if (r.estado === 'convidado') {
         $('estado').textContent = 'Esperando a confirmação · convite enviado em ' + diaMes(r.convidado_em);
+      }
+      // Os ajustes do responsável (R3 e R4), só para ver: quem muda é ele, na área dele (DEC-142, DEC-143).
+      var aj = r.estado === 'confirmado' && r.ajustes ? r.ajustes : null;
+      $('ajustes').hidden = !aj;
+      if (aj) {
+        $('aj-conversa').textContent = aj.conversa === false ? 'Desligada pelo responsável' : 'Ligada';
+        $('aj-avisos').textContent = aj.avisos_dia ? 'Até 1 aviso por dia' : 'Nenhum aviso';
+        $('aj-limite').textContent = aj.limite_minutos_dia
+          ? 'Limite combinado: ' + minutos(aj.limite_minutos_dia) + ' · hoje, ' + minutos(T.tempo.minutosHoje())
+          : 'Sem limite · hoje, ' + minutos(T.tempo.minutosHoje());
+        T.tempo.guardarLimite(aj.limite_minutos_dia || null);
       }
       $('resp-email').textContent = r.email || '';
       acao.hidden = r.estado === 'confirmado';
