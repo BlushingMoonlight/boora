@@ -12,7 +12,10 @@
   var campo = document.getElementById('email-resp'), botao = document.getElementById('mandar');
   var TEXTOS = {
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
-    email_invalido: 'Confira o e-mail: falta o @ ou o ponto.',
+    // O formato o app confere antes; do servidor, é o endereço que recusou o convite.
+    email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
+    formato: 'Confira o e-mail: falta o @ ou o ponto.',
+    so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
     pedido_invalido: 'Confira o e-mail: falta o @ ou o ponto.',
     email_do_proprio: 'Esse é o seu e-mail. Escreva o do seu responsável.',
     muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
@@ -20,7 +23,14 @@
     email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
     erro: 'Não deu para mandar o convite agora. Tente de novo.',
   };
-  var texto = function (r) { return Object.prototype.hasOwnProperty.call(TEXTOS, r.motivo) ? TEXTOS[r.motivo] : TEXTOS.erro; };
+  var limiteDaRede = function (r) {
+    return (Number(r.espera_minutos) || 0) > 60
+      ? 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'
+      : 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.';
+  };
+  var texto = function (r) {
+    if (r.motivo === 'muitos_pedidos_rede') return limiteDaRede(r);
+    return Object.prototype.hasOwnProperty.call(TEXTOS, r.motivo) ? TEXTOS[r.motivo] : TEXTOS.erro; };
   var conferir = function () { if (!botao.hasAttribute('aria-busy')) botao.disabled = campo.value.trim() === ''; };
   campo.addEventListener('input', function () { T.tela.limparErro(campo); conferir(); });
   conferir();
@@ -28,13 +38,16 @@
     e.preventDefault();
     if (botao.hasAttribute('aria-busy')) return;
     var email = campo.value.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { T.tela.mostrarErro(campo, TEXTOS.email_invalido); campo.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { T.tela.mostrarErro(campo, TEXTOS.formato); campo.focus(); return; }
     if (s.email && email === s.email) { T.tela.mostrarErro(campo, TEXTOS.email_do_proprio); campo.focus(); return; }
     T.tela.ocupado(botao, true, 'Mandando o convite');
     var c = T.comeco();
     T.chamar('responsavel/convite', { email: email, nome: (c && typeof c.nome === 'string') ? c.nome : '' }).then(function (r) {
       // Mandado, ou o responsável já confirmou (outro aparelho): segue para o Hoje.
-      if (r.ok || r.motivo === 'ja_confirmado') { location.replace('hoje.html'); return; }
+      if (r.ok) { location.replace('hoje.html'); return; }
+      // O responsável já confirmou (de outro aparelho): a conta abre, o começo sobe, e segue para o Hoje.
+      if (r.motivo === 'ja_confirmado') { T.contaAbriu(); T.subirComeco().then(function () { location.replace('hoje.html'); }); return; }
+      if (r.motivo === 'so_14_a_17') { T.contaAbriu(); }
       T.tela.ocupado(botao, false); conferir();
       T.tela.mostrarErro(campo, texto(r)); campo.focus();
     });

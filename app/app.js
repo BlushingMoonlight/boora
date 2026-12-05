@@ -129,7 +129,9 @@
       });
     },
   };
-  window.addEventListener('online', function () { T.fila.subir(); });
+  // A área do responsável (app/responsavel/) é outra conta: lá, nada do adolescente sobe (DEC-138).
+  var NA_AREA = /\/responsavel\//.test(location.pathname);
+  window.addEventListener('online', function () { if (!NA_AREA) T.fila.subir(); });
 
   function novoId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -253,6 +255,16 @@
     });
   };
 
+  // De 14 a 17, enquanto a conta espera o responsável: a cada abertura, pergunta ao workflow 15 se ele já confirmou
+  // (em outro aparelho, a qualquer hora). Confirmado: a conta abre e o começo guardado sobe (DEC-138).
+  T.conferirResponsavel = function () {
+    var s = T.sessao();
+    if (!s || s.estado !== 'aguardando_responsavel') return Promise.resolve();
+    return T.chamar('responsavel/estado', {}).then(function (r) {
+      if (r.ok && r.estado === 'confirmado') { T.contaAbriu(); return T.subirComeco(); }
+    });
+  };
+
   // Para onde vai quem acabou de entrar. Conta nova de 14 a 17: o convite ao responsável (passo 17). O resto: o Hoje.
   T.depoisDeEntrar = function (r) {
     if (r.nova && r.faixa_etaria === '14-17') return 'responsavel.html';
@@ -368,6 +380,10 @@
   var tela = document.documentElement.dataset.tela;
   if (tela === 'passo-15') telaEmail();
   if (tela === 'passo-16') telaCodigo();
-  T.fila.subir();
-  if (tela !== 'passo-16') T.subirComeco();
+  if (!NA_AREA) {
+    T.fila.subir();
+    // O passo 17 manda o convite agora, e V12 já pergunta o estado: as duas não perguntam de novo.
+    if (tela !== 'passo-16' && tela !== 'passo-17' && tela !== 'V12') T.conferirResponsavel().then(function () { T.subirComeco(); });
+    else if (tela !== 'passo-16') T.subirComeco();
+  }
 })();

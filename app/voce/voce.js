@@ -173,6 +173,7 @@
       sem_internet: ERROS.sem_internet,
       muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
       muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
+      so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
       email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
       email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
       erro: 'Não deu para mandar o convite agora. Tente de novo.',
@@ -214,6 +215,7 @@
         T.tela.ocupado(b, false);
         if (r.ok) { $('reenviado').hidden = false; carregarV12(); return; }
         if (r.motivo === 'ja_confirmado') { carregarV12(); return; }
+        if (r.motivo === 'muitos_pedidos_rede' && (Number(r.espera_minutos) || 0) > 60) { avisar('acao-erro', 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'); return; }
         avisar('acao-erro', Object.prototype.hasOwnProperty.call(ERROS_CONVITE, r.motivo) ? ERROS_CONVITE[r.motivo] : ERROS_CONVITE.erro);
       });
     });

@@ -39,7 +39,11 @@
     erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
   var erroDe = function (r) {
-    if (r.motivo === 'muitos_pedidos_rede') return 'Muitos pedidos de código saíram desta rede agora. Espere alguns minutos e tente de novo.';
+    if (r.motivo === 'muitos_pedidos_rede') {
+      return (Number(r.espera_minutos) || 0) > 60
+        ? 'Muitos pedidos de código saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'
+        : 'Muitos pedidos de código saíram desta rede agora. Espere alguns minutos e tente de novo.';
+    }
     return Object.prototype.hasOwnProperty.call(ERROS, r.motivo) ? ERROS[r.motivo] : ERROS.erro;
   };
   var diaMes = function (iso) { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(iso)); };
@@ -70,9 +74,10 @@
     var m = /(?:^#|&)e=([^&]+)/.exec(location.hash);
     if (location.hash && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
     if (m) { try { gravar(EMAIL, decodeURIComponent(m[1]).trim().toLowerCase(), sessionStorage); } catch (e) { /* link quebrado: pede o e-mail */ } }
-    // Já está dentro (e o link é para o mesmo e-mail): segue para a área.
+    // Já está dentro e não veio de um convite: segue para a área. Com o link de um convite, sempre o código, mesmo com a
+    // sessão aberta: é a entrada que liga o convite novo (de um irmão, por exemplo) ao responsável (DEC-137, DEC-138).
     var s0 = sessao(), doConvite = ler(EMAIL, sessionStorage);
-    if (s0 && (!doConvite || doConvite === s0.email)) { location.replace('index.html'); return; }
+    if (s0 && !doConvite) { location.replace('index.html'); return; }
     var campoEmail = $('email'), mandar = $('mandar'), campo = $('codigo'), reenviar = $('reenviar');
     var email = '';
     var conferirEmail = function () { if (!mandar.hasAttribute('aria-busy')) mandar.disabled = campoEmail.value.trim() === ''; };
@@ -112,9 +117,17 @@
       T.chamar('responsavel/entrar', { email: email, codigo: campo.value, aparelho: 'Navegador' }, { comSessao: false }).then(function (r) {
         mandando = false; campo.removeAttribute('aria-busy');
         if (r.ok && r.token) {
+          // A sessão de antes neste aparelho (outro e-mail ou a mesma pessoa) sai também no servidor.
+          var antiga = sessao();
+          if (antiga && antiga.token !== r.token) T.chamar('sair', {}, { token: antiga.token });
           gravar(SESSAO, { token: r.token, email: email, desde: new Date().toISOString() }, localStorage);
           gravar(EMAIL, null, sessionStorage);
-          location.replace('index.html'); return;
+          // Um convite só esperando: direto à confirmação, para confirmar do e-mail em 4 toques (DEC-091, DEC-138).
+          T.chamar('responsavel/area', {}, { token: r.token }).then(function (a) {
+            var esperam = (a.ok && Array.isArray(a.adolescentes)) ? a.adolescentes.filter(function (x) { return x.estado === 'convidado'; }) : [];
+            location.replace(esperam.length === 1 ? 'confirmar.html?v=' + encodeURIComponent(esperam[0].vinculo_id) : 'index.html');
+          });
+          return;
         }
         campo.value = '';
         T.tela.mostrarErro(campo, r.motivo === 'pedido_invalido' ? ERROS.codigo_invalido : erroDe(r));
@@ -181,7 +194,7 @@
       chamar('responsavel/confirmar', { vinculo_id: vinculo.vinculo_id, saude: true, fotos: $('fotos').checked, versao: VERSAO }).then(function (r) {
         if (r.ok) { location.replace('adolescente.html?v=' + encodeURIComponent(vinculo.vinculo_id)); return; }
         T.tela.ocupado(confirmar, false); ligar();
-        a.querySelector('[data-texto]').textContent = erroDe(r); a.hidden = false;
+        a.querySelector('[data-texto]').textContent = (r.motivo === 'pedido_invalido' || r.motivo === 'versao_invalida') ? ERROS.erro : erroDe(r); a.hidden = false;
       });
     });
   }
