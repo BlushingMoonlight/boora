@@ -47,7 +47,9 @@
     if (navigator.onLine === false) return Promise.resolve({ ok: false, motivo: 'sem_internet', status: 0 });
     var cab = { 'Content-Type': 'application/json' };
     var s = T.sessao();
-    if (opcoes.comSessao !== false && s && s.token) cab.Authorization = 'Bearer ' + s.token;
+    // opcoes.token: outra sessão deste aparelho (a da Área do responsável), que cuida sozinha do próprio fim.
+    var token = opcoes.token || (opcoes.comSessao !== false && s && s.token);
+    if (token) cab.Authorization = 'Bearer ' + token;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
     var relogio = ctl ? setTimeout(function () { ctl.abort(); }, ESPERA_MS) : null;
     return fetch(API + CAMINHO + caminho, {
@@ -59,7 +61,7 @@
         res.status = r.status;
         if (typeof res.ok !== 'boolean') res.ok = r.ok;
         if (!res.ok && !res.motivo) res.motivo = 'erro';
-        if (r.status === 401 && opcoes.comSessao !== false) T.sessaoAcabou();
+        if (r.status === 401 && opcoes.comSessao !== false && !opcoes.token) T.sessaoAcabou();
         return res;
       });
     }).catch(function () {
@@ -77,6 +79,8 @@
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
   };
   T.esquecerSessao = function () { gravar(SESSAO, null); };
+  // De 14 a 17: o responsável confirmou (V12 ficou sabendo pelo workflow 15). A conta abre neste aparelho também.
+  T.contaAbriu = function () { var s = T.sessao(); if (s && s.estado !== 'ativa') { s.estado = 'ativa'; gravar(SESSAO, s); } };
   // O porteiro recusou: o token não vale mais. Os dados da pessoa continuam no servidor; a fila continua aqui.
   T.sessaoAcabou = function () {
     T.esquecerSessao();
@@ -236,11 +240,12 @@
     return d;
   };
   // Manda o Começo ao workflow 11 uma vez, logo depois de entrar (de 18 anos em diante; de 14 a 17, quando o
-  // responsável confirmar). Sem rede ou com o servidor fora, as respostas ficam e vão na próxima abertura. Recusadas
-  // de vez, saem do aparelho (o dado de saúde não fica esquecido aqui). Devolve sempre uma promessa que não falha.
+  // responsável confirmar e a conta abrir, DEC-138). Sem rede ou com o servidor fora, as respostas ficam e vão na
+  // próxima abertura. Recusadas de vez, saem do aparelho (o dado de saúde não fica esquecido aqui). Devolve sempre uma
+  // promessa que não falha.
   T.subirComeco = function () {
     var c = T.comeco(), s = T.sessao();
-    if (!c || !c.pendente || !s || s.estado === 'aguardando_responsavel' || c.faixa_etaria !== '18+') return Promise.resolve();
+    if (!c || !c.pendente || !s || s.estado === 'aguardando_responsavel' || (c.faixa_etaria !== '18+' && c.faixa_etaria !== '14-17')) return Promise.resolve();
     return T.chamar('comeco', { origem: 'comeco', dados: T.dadosDoComeco(c) }).then(function (r) {
       var tentarDepois = !r.ok && (r.motivo === 'sem_internet' || r.motivo === 'aguardando_responsavel' || r.status === 0 ||
         r.status >= 500 || r.status === 404 || r.status === 401);
