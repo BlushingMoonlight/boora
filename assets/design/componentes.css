@@ -452,7 +452,8 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 /* ---------- Administrador (seção 7, DEC-122) ---------- */
 /* No iPad (760 px ou mais), os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
    baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna. Só nas 7 telas
-   aprovadas (o Hoje do administrador, a ficha da pessoa, Assinaturas, Custo de IA, Polar e Segurança das pessoas). */
+   aprovadas (o Hoje do administrador, também com o servidor sem resposta, a ficha da pessoa, Assinaturas, Custo de IA,
+   Polar e Segurança das pessoas). */
 @media (min-width: 760px) {
   .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .tela--admin > .tela__conteudo > :not(.bloco) { grid-column: 1 / -1; }
@@ -471,6 +472,6 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
   box-shadow: inset 0 0 0 var(--borda) var(--cor-linha); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
-/* A moldura de uma tela de iPad em pé, para ver as duas colunas (a prancheta da seção 7, DEC-122) */
+/* A moldura de uma tela de iPad em pé, para ver as duas colunas (nasceu na seção 7; fica para a próxima prancheta, DEC-122) */
 .prancheta__tela--ipad { max-width: var(--prancheta-ipad-largura); }
 .prancheta__tela--ipad .prancheta__quadro { height: var(--prancheta-ipad-altura); }
