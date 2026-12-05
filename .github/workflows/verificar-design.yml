@@ -3,11 +3,13 @@ name: Verificar design
 # Roda em todo PR (DEC-039): cores, tamanhos, espaços, raios, sombras e tempos só dos tokens; contraste;
 # alvo de 44 px; texto de 12 px ou mais; sem rolar para o lado; um botão principal por tela; data gerada;
 # palavras proibidas; nenhum endereço de servidor. Ver scripts/verificar_design.mjs.
-# Econômico (ADR 0016): a parte estática (leve) roda em todo PR; a das páginas (Playwright, pesada) só depois dela e
-# só quando o PR mexe em tela, estilo ou script de tela. Os testes completos na main rodam uma vez por dia pela
+# Econômico (ADR 0016): a parte estática (leve) roda em todo PR; a das páginas (Playwright, pesada) só depois dela,
+# só quando o PR mexe em tela, estilo ou script de tela, e só no PR que vai para a main fora de rascunho (item 13). Os testes completos na main rodam uma vez por dia pela
 # "Conferir a Fase 2" do toada-sistema, que roda este verificador inteiro na main do toada.
 on:
   pull_request:
+    # ADR 0016, item 13: "edited" só para a troca de base (o Merge do topo da pilha muda a base para a main).
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +22,8 @@ concurrency:
 
 jobs:
   leve:
+    # Editar só o título ou a descrição do PR não roda nada; trocar a base, sim.
+    if: github.event.action != 'edited' || github.event.changes.base != null
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -48,7 +52,11 @@ jobs:
 
   telas:
     needs: leve
-    if: needs.leve.outputs.telas == 'true'
+    # ADR 0016, item 13: as páginas (pesado) só no PR que vai para a main e não é rascunho (numa pilha, só o topo,
+    # depois que o Merge muda a base dele para a main); os PRs do meio da pilha rodam só a parte estática.
+    if: >-
+      needs.leve.outputs.telas == 'true'
+      && (github.event_name != 'pull_request' || (github.event.pull_request.base.ref == 'main' && github.event.pull_request.draft == false))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
