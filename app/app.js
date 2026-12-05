@@ -12,6 +12,8 @@
      subiu ou quando o servidor recusou o dado (400 ou 409); o resto (sem rede, servidor fora, 403, 404) tenta depois.
   4. O service worker (sw.js): instalar na Tela de Início e abrir sem internet. Caminhos sempre relativos (DEC-103).
   5. As telas da entrada: o e-mail (passo 15) e o código (passo 16), pelos webhooks do workflow 10 (DEC-126).
+  6. O Começo (PR 7, DEC-133): as respostas dos passos 2 a 14 ficam aqui até entrar; logo depois, de 18 anos em
+     diante, vão uma vez ao workflow 11 (POST /comeco) e saem do aparelho. De 14 a 17, ficam até o responsável confirmar.
   Nenhum dado de saúde vai para log, console ou endereço da página.
 */
 (function () {
@@ -193,6 +195,42 @@
   T.veioDoComeco = function () { return ler(DO_COMECO, sessionStorage) === true && !!T.comeco(); };
   var EMAIL = 'toada-email';
 
+  // As respostas do Começo no formato do workflow 11 (POST /comeco, toada.salvar_perfil).
+  T.dadosDoComeco = function (c) {
+    var k = c.corpo || {}, sa = c.saude || {}, d = {};
+    d.consentimento_saude = c.consentimento_saude;
+    d.nome = c.nome;
+    d.rotina_trabalho = c.rotina_trabalho;
+    d.corpo = { sexo_calculo: k.sexo_calculo, altura_cm: k.altura_cm };
+    if (k.peso_kg) d.corpo.peso_kg = k.peso_kg;
+    d.objetivos = { objetivo: c.objetivo, modalidades: c.modalidades || [], local_treino: c.local_treino || null, dias_treino: c.dias_treino };
+    if (c.ritmo_objetivo) d.objetivos.ritmo_objetivo = c.ritmo_objetivo;
+    d.experiencias = (c.modalidades || []).map(function (m) {
+      var e = (c.experiencias || {})[m] || {};
+      var x = { modalidade: m, experiencia: e.experiencia };
+      if (m === 'corrida' || m === 'bike') x.maior_treino_recente = e.maior_treino_recente;
+      return x;
+    });
+    d.saude = {};
+    ['dor_peito', 'tontura_desmaio', 'problema_coracao', 'pressao_sem_controle', 'medico_evitar', 'osso_articulacao',
+      'outra_cronica', 'remedio_cronico', 'doenca_renal'].forEach(function (x) { d.saude[x] = sa[x] === true; });
+    d.saude.gestacao = sa.gestacao || 'nao';
+    if (sa.liberacao_medica) d.saude.liberacao_medica = sa.liberacao_medica;
+    if (c.antes) ['diabetes_insulina', 'remedio_emagrecer', 'historico_ta'].forEach(function (x) { d.saude[x] = c.antes[x]; });
+    return d;
+  };
+  // Manda o Começo ao workflow 11 uma vez, logo depois de entrar (de 18 anos em diante; de 14 a 17, quando o
+  // responsável confirmar). Sem rede ou com o servidor fora, as respostas ficam e vão na próxima abertura. Recusadas
+  // de vez, saem do aparelho (o dado de saúde não fica esquecido aqui). Devolve sempre uma promessa que não falha.
+  T.subirComeco = function () {
+    var c = T.comeco(), s = T.sessao();
+    if (!c || !c.pendente || !s || s.estado === 'aguardando_responsavel' || c.faixa_etaria !== '18+') return Promise.resolve();
+    return T.chamar('comeco', { origem: 'comeco', dados: T.dadosDoComeco(c) }).then(function (r) {
+      var tentarDepois = !r.ok && (r.motivo === 'sem_internet' || r.status === 0 || r.status >= 500 || r.status === 404 || r.status === 401);
+      if (!tentarDepois) T.esquecerComeco();
+    });
+  };
+
   // Para onde vai quem acabou de entrar. Conta nova de 14 a 17: o convite ao responsável (passo 17). O resto: o Hoje.
   T.depoisDeEntrar = function (r) {
     if (r.nova && r.faixa_etaria === '14-17') return 'responsavel.html';
@@ -271,7 +309,8 @@
           gravar(EMAIL, null, sessionStorage);
           // Respostas de outra vez não ficam no aparelho; as do Começo de agora ficam até o workflow 11 recebê-las.
           if (!doComeco) T.esquecerComeco();
-          location.replace(T.depoisDeEntrar(r));
+          else { var cc = T.comeco(); cc.pendente = true; T.guardarComeco(cc); }
+          T.subirComeco().then(function () { location.replace(T.depoisDeEntrar(r)); });
           return;
         }
         campo.value = '';
@@ -308,4 +347,5 @@
   if (tela === 'passo-15') telaEmail();
   if (tela === 'passo-16') telaCodigo();
   T.fila.subir();
+  if (tela !== 'passo-16') T.subirComeco();
 })();
