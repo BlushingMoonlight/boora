@@ -179,6 +179,20 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
   display: inline-flex; align-items: center; gap: var(--esp-1); }
 .aprox__faixa { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 
+/* ---------- Gráficos (DEC-120): a tendência em destaque, os pontos do dia atrás; a tabela ou a lista por trás para o leitor de tela ---------- */
+.grafico { margin: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
+.grafico__desenho { display: block; width: 100%; height: auto; max-height: calc(var(--alvo-principal) * 4); }
+.grafico__dia { fill: var(--cor-linha-forte); }
+.grafico__tendencia { fill: none; stroke: var(--cor-destaque); stroke-width: var(--borda-foco); stroke-linecap: round; stroke-linejoin: round; }
+.grafico__eixo { display: flex; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-legenda); color: var(--cor-texto-2); }
+/* Barras por semana: a desta semana na cor da marca, as anteriores apagadas */
+.grafico--barras { flex-direction: row; align-items: stretch; gap: var(--esp-2); height: calc(var(--alvo-principal) * 2.5); }
+.grafico__coluna { flex: 1; display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
+.grafico__area { flex: 1; display: flex; align-items: flex-end; }
+.grafico__barra { width: 100%; background: var(--cor-linha-forte); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
+.grafico__coluna:last-child .grafico__barra { background: var(--cor-destaque); }
+.grafico__rotulo { font-size: var(--texto-legenda); color: var(--cor-texto-2); text-align: center; line-height: var(--altura-linha-titulo); }
+
 /* ---------- Listas e linhas ---------- */
 .lista { background: var(--cor-superficie); border-radius: var(--raio); overflow: hidden; }
 .linha {
@@ -431,20 +445,20 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 .prancheta__lista { background: var(--cor-superficie); border-radius: var(--raio); padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-7);
   display: flex; flex-direction: column; gap: var(--esp-2); margin: 0; }
 
-
-/* ---------- Redesenho da seção 5 (DEC-115; prancheta em prototipo/pranchetas/secao-5/) ----------
-   Variantes e peças novas, ao lado dos componentes de sempre: as telas da Evolução em prototipo/evolucao/ continuam
-   como estão (o ponto de partida). Quando o Jean aprovar a prancheta, cada variante vira o padrão do seu componente, uma vez. */
-/* Gráfico: a tendência em destaque, os pontos do dia atrás; a tabela por trás para o leitor de tela */
-.grafico { margin: 0; display: flex; flex-direction: column; gap: var(--esp-2); }
-.grafico__desenho { display: block; width: 100%; height: auto; max-height: calc(var(--alvo-principal) * 4); }
-.grafico__dia { fill: var(--cor-linha-forte); }
-.grafico__tendencia { fill: none; stroke: var(--cor-destaque); stroke-width: var(--borda-foco); stroke-linecap: round; stroke-linejoin: round; }
-.grafico__eixo { display: flex; justify-content: space-between; gap: var(--esp-2); font-size: var(--texto-legenda); color: var(--cor-texto-2); }
-/* Barras por semana: a desta semana na cor da marca, as anteriores apagadas */
-.grafico--barras { flex-direction: row; align-items: stretch; gap: var(--esp-2); height: calc(var(--alvo-principal) * 2.5); }
-.grafico__coluna { flex: 1; display: flex; flex-direction: column; gap: var(--esp-1); min-width: 0; }
-.grafico__area { flex: 1; display: flex; align-items: flex-end; }
-.grafico__barra { width: 100%; background: var(--cor-linha-forte); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
-.grafico__coluna:last-child .grafico__barra { background: var(--cor-destaque); }
-.grafico__rotulo { font-size: var(--texto-legenda); color: var(--cor-texto-2); text-align: center; line-height: var(--altura-linha-titulo); }
+/* ---------- Redesenho da seção 6 (DEC-115; prancheta em prototipo/pranchetas/secao-6/) ----------
+   Variantes e peças novas, ao lado dos componentes de sempre: as telas de Você e da área do responsável em
+   prototipo/voce/ e prototipo/responsavel/ continuam como estão (o ponto de partida). Quando o Jean aprovar a prancheta,
+   cada variante vira o padrão do seu componente, uma vez. */
+/* Grupo de linhas com um título curto em cima (o índice de Você, os limites fixos do responsável) */
+.grupo { display: flex; flex-direction: column; gap: var(--esp-2); }
+.grupo__titulo { font-family: var(--fonte-texto); font-size: var(--texto-pequeno); font-weight: var(--peso-forte); color: var(--cor-texto-2); }
+/* Chaves numa lista só: as opções juntas, separadas por linhas finas; o estado é a caixa marcada, sem moldura em volta */
+.opcoes--lista { gap: 0; }
+.opcoes--lista legend { margin-bottom: var(--esp-2); }
+.opcoes--lista .opcao { border-radius: 0; box-shadow: none; }
+.opcoes--lista .opcao + .opcao { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.opcoes--lista .opcao:first-of-type { border-radius: var(--raio) var(--raio) 0 0; }
+.opcoes--lista .opcao:last-of-type { border-radius: 0 0 var(--raio) var(--raio); }
+.opcoes--lista .opcao:has(input:checked) { background: var(--cor-superficie); box-shadow: none; }
+.opcoes--lista .opcao + .opcao:has(input:checked) { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.opcoes--lista .campo__ajuda { margin-top: var(--esp-2); }
