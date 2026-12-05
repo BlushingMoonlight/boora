@@ -1,0 +1,57 @@
+name: Publicar o site
+
+# Publica o site no GitHub Pages a cada Merge na main (e pelo "Run workflow"). O endereço da API não fica escrito no
+# repositório, que é público: a Action o lê do segredo N8N_URL e grava em assets/config.js só no que vai para o Pages
+# (DEC-103). O site continua montado pelo Jekyll, como na publicação pela branch que havia antes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A publicação não é cancelada no meio (ADR 0016): a seguinte espera.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Gravar o endereço da API
+        env:
+          N8N_URL: ${{ secrets.N8N_URL }}
+        run: |
+          # Só https, sem barra no fim, sem caminho: o app junta /webhook/... (fluxo/arquitetura.md).
+          URL="${N8N_URL%/}"
+          if ! printf '%s' "$URL" | grep -Eq '^https://[a-z0-9.-]+$'; then
+            echo "::error title=Segredo N8N_URL::Falta o segredo N8N_URL, ou ele não é um endereço https:// sem caminho (Settings › Secrets and variables › Actions)."
+            exit 1
+          fi
+          printf '%s\n' "window.TOADA_CONFIG = Object.freeze({ api: '$URL' });" > assets/config.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+          retention-days: 1
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

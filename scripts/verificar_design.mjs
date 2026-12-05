@@ -18,6 +18,8 @@
 //   9. emoji no texto das telas (DEC-050);
 //  10. tela sem o seu "hoje" (<html data-hoje="AAAA-MM-DD">), ou data de registro depois dele. Plano futuro (o ciclo,
 //      a troca do treino) leva data-futuro no elemento e fica liberado (revisão do #78).
+//  11. endereço de servidor escrito no repositório (público): nenhum sslip.io nem IP, e o assets/config.js com a API
+//      vazia; a Action "Publicar o site" grava o endereço do segredo N8N_URL só no que vai para o Pages (DEC-103).
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -244,6 +246,19 @@ async function conferirPaginas() {
     }
   }
   await nav.close(); servidor.close();
+}
+
+// ---------- 11. Nenhum endereço de servidor no repositório ----------
+{
+  const SERVIDOR = /sslip\.io|nip\.io|\b(?:\d{1,3}\.){3}\d{1,3}\b/;
+  for (const arq of listar('.', ['.html', '.js', '.mjs', '.css', '.json', '.md', '.yml', '.txt', '.webmanifest'])) {
+    if (arq === 'scripts/verificar_design.mjs' || arq.startsWith('.git/') || arq === 'package-lock.json') continue;
+    const linhas = fs.readFileSync(path.join(RAIZ, arq), 'utf8').split('\n');
+    linhas.forEach((l, i) => { if (SERVIDOR.test(l)) erro(`${arq}:${i + 1}`, 'endereço de servidor escrito no repositório público (vai pelo segredo N8N_URL, DEC-103)'); });
+  }
+  const cfg = path.join(RAIZ, 'assets/config.js');
+  if (!fs.existsSync(cfg)) erro('assets/config.js', 'falta o arquivo da configuração do app');
+  else if (!/api:\s*''/.test(fs.readFileSync(cfg, 'utf8'))) erro('assets/config.js', "a API fica vazia no repositório (api: ''); o endereço entra só na publicação");
 }
 
 if (!SO_ESTATICO) await conferirPaginas();
