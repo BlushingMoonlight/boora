@@ -467,7 +467,7 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 /* O administrador no iPad: os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
    baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna, como hoje. */
 @media (min-width: 760px) {
-  .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+  .tela--admin > .tela__conteudo { max-width: calc(var(--largura-conteudo) * 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .tela--admin > .tela__conteudo > :not(.bloco) { grid-column: 1 / -1; }
 }
 /* Só na prancheta: a moldura de uma tela de iPad em pé, para ver as duas colunas */
